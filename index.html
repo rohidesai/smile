@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>U.S. Early Retirement & Age-Adjusted Spending Planner | CPA Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js & Annotation Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              900: '#0f172a',
+              950: '#090d16',
+            },
+            emerald: {
+              650: '#058c64',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #059669;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Tabular numbers for financial alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom scrollbar for ledger table */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+
+<body class="bg-stone-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <!-- Top Wealth-Management Navigation Bar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-inner shrink-0">
+          <!-- Shield / Compass CPA Icon -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">U.S. Early Retirement & Spending Smile Planner</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Senior CPA Tax & RMD Engine
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">2026 Federal/State tax gross-ups, SECURE 2.0 RMDs, 5-Yr Roth Conversion Ladder & ACA/IRMAA cliff alerts</p>
+        </div>
+      </div>
+
+      <!-- Presets & Currency Basis Toggle -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Preset Pills -->
+        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
+          <span class="px-2 text-slate-400 hidden lg:inline font-medium">Presets:</span>
+          <button type="button" onclick="applyPreset('aggressive')" id="preset-aggressive" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+            Aggressive FIRE 45
+          </button>
+          <button type="button" onclick="applyPreset('balanced')" id="preset-balanced" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition">
+            Balanced 52
+          </button>
+          <button type="button" onclick="applyPreset('fat')" id="preset-fat" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+            Fat FIRE 55
+          </button>
+        </div>
+
+        <!-- Today's Dollars vs Nominal Dollars Toggle -->
+        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
+          <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition">
+            Today's $ (Real)
+          </button>
+          <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
+            Future $ (Nominal)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: CPA Inputs Panel (4 cols on desktop) -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Card 1: Retirement Timeline -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-slate-900"></span>
+              1. Retirement Timeline
+            </h2>
+            <span id="years-to-retire-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+              14 yrs to retire
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Current Age -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <label for="currentAge" class="text-slate-600">Current Age</label>
+                <span class="font-bold text-slate-900 tabular-nums"><span id="val-currentAge">38</span> yrs</span>
+              </div>
+              <input type="range" id="currentAge" min="22" max="70" value="38" class="w-full" />
+            </div>
+
+            <!-- Target Retirement Age -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <label for="retireAge" class="text-slate-600">Target Early Retirement Age</label>
+                <span class="font-bold text-emerald-700 tabular-nums"><span id="val-retireAge">52</span> yrs</span>
+              </div>
+              <input type="range" id="retireAge" min="30" max="75" value="52" class="w-full" />
+            </div>
+
+            <!-- Plan End / Life Expectancy Age -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <label for="endAge" class="text-slate-600">Plan Horizon / Life Expectancy</label>
+                <span class="font-bold text-slate-900 tabular-nums"><span id="val-endAge">92</span> yrs</span>
+              </div>
+              <input type="range" id="endAge" min="75" max="105" value="92" class="w-full" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Current Assets by Tax Bucket -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              2. Assets by Tax Bucket
+            </h2>
+            <span id="total-current-assets" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full tabular-nums">
+              $950,000
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">CPA sequencing prioritizes penalty-free buckets before age 59½.</p>
+
+          <div class="space-y-3.5">
+            <!-- Taxable Brokerage -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label for="taxableBalance" class="font-medium text-slate-700">Taxable Brokerage & Cash</label>
+                <span class="text-[11px] font-medium text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">Bridge / LTCG</span>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
+                <input type="number" id="taxableBalance" value="350000" step="10000" min="0"
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+              </div>
+              <!-- Taxable Cost Basis % Slider -->
+              <div class="mt-2">
+                <div class="flex justify-between text-[11px] font-medium text-slate-500 mb-0.5">
+                  <label for="taxableBasisPct" title="Portion of your taxable brokerage that is original principal (tax-free return of basis)">Taxable Principal Basis %</label>
+                  <span class="font-semibold text-sky-700 tabular-nums"><span id="val-taxableBasisPct">65</span>% basis / <span id="val-taxableGainPct">35</span>% gain</span>
+                </div>
+                <input type="range" id="taxableBasisPct" min="10" max="100" step="5" value="65" class="w-full" />
+              </div>
+            </div>
+
+            <!-- Pre-Tax 401k / IRA -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label for="preTaxBalance" class="font-medium text-slate-700">Pre-Tax (401k / Trad IRA)</label>
+                <span class="text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">59½ / 72(t) / Ladder</span>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
+                <input type="number" id="preTaxBalance" value="450000" step="10000" min="0"
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Roth Accounts -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label for="rothBalance" class="font-medium text-slate-700">Roth (Roth IRA / Roth 401k)</label>
+                <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Tax-Free / Basis Free</span>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
+                <input type="number" id="rothBalance" value="150000" step="10000" min="0"
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Annual Pre-Retirement Contributions -->
+          <div class="mt-4 pt-4 border-t border-stone-200">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Annual Savings (Until Retirement)</span>
+              <span id="total-annual-savings" class="text-xs font-semibold text-slate-600 tabular-nums">$60,500/yr</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="taxableContrib" class="block text-[11px] font-medium text-slate-600 mb-1">Taxable Brokerage</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
+                  <input type="number" id="taxableContrib" value="30000" step="2500" min="0"
+                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                </div>
+              </div>
+              <div>
+                <label for="retirementContrib" class="block text-[11px] font-medium text-slate-600 mb-1">401k / IRA + Roth</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
+                  <input type="number" id="retirementContrib" value="30500" step="2500" min="0"
+                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Age-Adjusted Spending Phases ("Spending Smile") -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+              3. Variable Spending Phases
+            </h2>
+            <span class="text-[11px] font-medium text-slate-500 bg-stone-100 px-2 py-0.5 rounded">Today's $</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Models peak active years stepping down as discretionary travel slows & Medicare starts at 65.</p>
+
+          <div class="space-y-3.5">
+            <!-- Phase 1: Go-Go -->
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+              <div class="flex justify-between items-center mb-1">
+                <label for="spendGoGo" class="text-xs font-bold text-emerald-950">Phase 1: Peak "Go-Go" Years</label>
+                <span id="label-gogo-ages" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Ages 52–64</span>
+              </div>
+              <p class="text-[11px] text-emerald-800/80 mb-2">Core living + active travel (before pre-Medicare ACA premium below)</p>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-emerald-700 text-sm font-medium">$</span>
+                <input type="number" id="spendGoGo" value="85000" step="2500" min="10000"
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
+              </div>
+              <!-- Pre-Medicare ACA Healthcare Premium Bridge -->
+              <div class="mt-2.5 pt-2 border-t border-emerald-200/70">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <label for="acaHealthcareAnnual" class="font-semibold text-emerald-900" title="Annual out-of-pocket ACA Marketplace premiums active from Retirement Age until Medicare at Age 65">Pre-Medicare Healthcare (Age &lt;65)</label>
+                  <span class="text-[10px] text-emerald-700 font-medium">Stops at 65</span>
+                </div>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-2.5 flex items-center text-emerald-700 text-xs">$</span>
+                  <input type="number" id="acaHealthcareAnnual" value="12000" step="1000" min="0"
+                    class="w-full pl-6 pr-10 py-1 text-xs font-semibold text-slate-900 bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+                  <span class="absolute inset-y-0 right-2.5 flex items-center text-[10px] text-slate-400">/yr</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 2: Slow-Go -->
+            <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200/70">
+              <div class="flex justify-between items-center mb-1">
+                <label for="spendSlowGo" class="text-xs font-bold text-sky-950">Phase 2: Mid "Slow-Go" Years</label>
+                <span id="label-slowgo-ages" class="text-[11px] font-semibold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">Ages 65–79</span>
+              </div>
+              <p class="text-[11px] text-sky-800/80 mb-2">Medicare begins at 65; travel & discretionary spending moderate</p>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-sky-700 text-sm font-medium">$</span>
+                <input type="number" id="spendSlowGo" value="75000" step="2500" min="10000"
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-sky-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 tabular-nums" />
+                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
+              </div>
+            </div>
+
+            <!-- Phase 3: No-Go -->
+            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="flex justify-between items-center mb-1">
+                <label for="spendNoGo" class="text-xs font-bold text-slate-800">Phase 3: Late "No-Go" Years</label>
+                <span id="label-nogo-ages" class="text-[11px] font-semibold text-slate-700 bg-stone-200/80 px-2 py-0.5 rounded-full">Ages 80–92</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2">Quiet lifestyle with core living & routine care buffer</p>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-500 text-sm font-medium">$</span>
+                <input type="number" id="spendNoGo" value="60000" step="2500" min="10000"
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-600 tabular-nums" />
+                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 4: Social Security, Returns & Tax Assumptions -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2 mb-4">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            4. Social Security & CPA Tax Strategy
+          </h2>
+
+          <div class="space-y-4">
+            <!-- Filing Status & State Income Tax -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-stone-50 border border-stone-200/90">
+              <div>
+                <label for="filingStatus" class="block text-[11px] font-semibold text-slate-600 mb-1">2026 Tax Filing Status</label>
+                <select id="filingStatus" class="w-full py-1.5 px-2.5 text-xs font-semibold text-slate-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="mfj" selected>Married Filing Jointly</option>
+                  <option value="single">Single Filer</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-semibold mb-1">
+                  <label for="stateTaxRate" class="text-slate-600">State Income Tax</label>
+                  <span class="font-bold text-slate-900 tabular-nums"><span id="val-stateTaxRate">0.0</span>%</span>
+                </div>
+                <input type="range" id="stateTaxRate" min="0" max="13.0" step="0.5" value="0.0" class="w-full mt-2" />
+              </div>
+            </div>
+
+            <!-- Social Security Monthly Benefit at FRA (67) & Claiming Age -->
+            <div class="p-3 rounded-xl bg-teal-50/50 border border-teal-200/70">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="ssMonthlyFRA" class="block text-[11px] font-semibold text-teal-950 mb-1">Est. Monthly SS at FRA (67)</label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-2.5 flex items-center text-teal-700 text-xs">$</span>
+                    <input type="number" id="ssMonthlyFRA" value="2400" step="100" min="0"
+                      class="w-full pl-6 pr-8 py-1.5 text-xs font-bold text-slate-900 bg-white border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 tabular-nums" />
+                    <span class="absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">/mo</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] font-semibold mb-1">
+                    <label for="ssAge" class="text-teal-950">SS Claim Age</label>
+                    <span class="font-bold text-teal-800 tabular-nums"><span id="val-ssAge">67</span> (<span id="val-ssAdjFactor">100%</span>)</span>
+                  </div>
+                  <input type="range" id="ssAge" min="62" max="70" value="67" class="w-full mt-2" />
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-teal-900/80">
+                <span>Adjusted Annual Benefit (Today's $):</span>
+                <span id="val-ssAdjustedAnnual" class="font-bold text-teal-900 tabular-nums">$28,800/yr</span>
+              </div>
+            </div>
+
+            <!-- Interactive 5-Year Roth Conversion Ladder Optimizer -->
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <label for="enableRothLadder" class="text-xs font-bold text-amber-950 flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="enableRothLadder" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-amber-400" />
+                    5-Yr Roth Conversion Ladder
+                  </label>
+                  <p class="text-[11px] text-amber-900/80 mt-0.5">Converts Pre-Tax to Roth in low-income years pre-RMD; seasons in 5 yrs for penalty-free access.</p>
+                </div>
+              </div>
+              <div id="roth-ladder-controls" class="mt-2.5 pt-2 border-t border-amber-200/80">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-amber-950 mb-1">
+                  <label for="rothLadderCeiling">Fill Federal Bracket Up To:</label>
+                  <select id="rothLadderCeiling" class="py-1 px-2 text-xs font-bold text-amber-950 bg-white border border-amber-300 rounded-lg focus:outline-none">
+                    <option value="0">0% (Standard Deduction Only)</option>
+                    <option value="12" selected>12% Bracket Ceiling</option>
+                    <option value="22">22% Bracket Ceiling</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nominal Return -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <label for="nominalReturn" class="text-slate-600">Expected Nominal Portfolio Return</label>
+                <span class="font-bold text-slate-900 tabular-nums"><span id="val-nominalReturn">7.5</span>%</span>
+              </div>
+              <input type="range" id="nominalReturn" min="3.0" max="11.0" step="0.1" value="7.5" class="w-full" />
+            </div>
+
+            <!-- Inflation Rate -->
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <label for="inflationRate" class="text-slate-600">Long-Term U.S. Inflation Rate</label>
+                <span class="font-bold text-slate-900 tabular-nums"><span id="val-inflationRate">2.5</span>%</span>
+              </div>
+              <input type="range" id="inflationRate" min="1.0" max="6.0" step="0.1" value="2.5" class="w-full" />
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT COLUMN: KPIs, CPA Diagnostics, Charts & Ledger (8 cols on desktop) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Top 4 KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Nest Egg at Retirement -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nest Egg at Age <span class="kpi-retire-age">52</span></span>
+              <div id="kpi-retire-nestegg" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">$2,485,000</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Initial WR (Go-Go):</span>
+              <span id="kpi-initial-wr" class="font-bold text-emerald-700 tabular-nums">3.82%</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: Ending Portfolio at Horizon -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Balance at Age <span class="kpi-end-age">92</span></span>
+                <span id="kpi-plan-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  100% Funded
+                </span>
+              </div>
+              <div id="kpi-end-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">$4,120,000</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Real Return (Net Inf):</span>
+              <span id="kpi-real-return" class="font-bold text-slate-700 tabular-nums">+4.88% / yr</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Age 59.5 Bridge & RMD Age -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Age 59½ Bridge</span>
+                <span id="kpi-bridge-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  Bridge Covered
+                </span>
+              </div>
+              <div id="kpi-bridge-metric" class="text-lg font-bold text-slate-900 mt-1.5 tabular-nums">$1,085,000 <span class="text-xs font-normal text-slate-500">liquid</span></div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">SECURE 2.0 RMD Start:</span>
+              <span id="kpi-rmd-age" class="font-bold text-amber-700 tabular-nums">Age 75</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Lifetime Effective Tax Rate & Tax Drag -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Effective Tax Rate</span>
+                <span id="kpi-roth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  Ladder Active
+                </span>
+              </div>
+              <div id="kpi-effective-tax" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">6.4%</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Avg Annual Tax Drag:</span>
+              <span id="kpi-annual-tax-drag" class="font-bold text-amber-700 tabular-nums">$5,240/yr</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Senior CPA Review & Tax Audit Findings Panel (Collapsible) -->
+        <section class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <div>
+                <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-300">Senior CPA Review & Tax Audit Findings</h2>
+                <p class="text-[11px] text-slate-400">Automated compliance & tax-efficiency diagnostics across IRC §72(t), §401(a)(9) RMDs, ACA MAGI & IRMAA</p>
+              </div>
+            </div>
+            <button type="button" id="toggle-audit-btn" onclick="toggleAuditPanel()" class="px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition">
+              Collapse Findings
+            </button>
+          </div>
+          <div id="cpa-insights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs leading-relaxed">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- Chart 1: Portfolio Trajectory by Tax Bucket -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/90">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Portfolio Trajectory by Tax Bucket</h3>
+              <p class="text-xs text-slate-500">Taxable Brokerage vs. Pre-Tax (401k/IRA) vs. Roth across retirement milestones</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> Taxable</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Pre-Tax</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Roth</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[310px] sm:h-[340px]">
+            <canvas id="portfolioChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Chart 2: Variable Spending Smile & Funding Sources -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/90">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Retirement Spending Smile & Cash Flow Sources</h3>
+              <p class="text-xs text-slate-500">Age-adjusted spending (Go-Go → Slow-Go → No-Go) funded by Portfolio Withdrawals & Social Security</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-800 inline-block"></span> Portfolio Draw (Net)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-500 inline-block"></span> Social Security</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Tax Paid</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> After-Tax Living Need</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[290px] sm:h-[320px]">
+            <canvas id="cashFlowChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Year-by-Year CPA Projection Ledger (Collapsible) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 overflow-hidden">
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Year-by-Year CPA Tax & Distribution Ledger</h3>
+              <p class="text-xs text-slate-500">Includes gross-ups, IRC §401(a)(9) RMDs, Roth conversions & effective tax (<span id="ledger-dollar-label">Today's Dollars</span>)</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Export CSV
+              </button>
+              <button type="button" id="toggle-ledger-btn" onclick="toggleLedger()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition">
+                Collapse Table
+              </button>
+            </div>
+          </div>
+          <div id="ledger-container" class="w-full overflow-x-auto max-h-[480px] custom-scrollbar">
+            <table id="ledger-table" class="w-full text-left border-collapse text-[10px] leading-tight tabular-nums">
+              <thead class="bg-stone-50 text-slate-600 font-semibold sticky top-0 z-10 border-b border-stone-200">
+                <tr>
+                  <th class="py-1.5 px-1 whitespace-nowrap">Year</th>
+                  <th class="py-1.5 px-1 whitespace-nowrap">Age</th>
+                  <th class="py-1.5 px-1 whitespace-nowrap">Phase</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Living</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">ACA</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">SS</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Net Flow</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">RMD</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Roth Conv.</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Est. Tax</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Taxable</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Pre-Tax</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Roth</th>
+                  <th class="py-1.5 px-1.5 text-right whitespace-nowrap">Total</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody" class="divide-y divide-stone-100 text-slate-700">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Disclaimer Footer -->
+        <footer class="text-[11px] text-slate-400 leading-relaxed px-1 pb-6">
+          <strong>Senior CPA Technical Methodology:</strong> Models 2026 inflation-indexed U.S. federal progressive ordinary income brackets, standard deductions ($16,100 Single / $32,200 MFJ in 2026 base dollars), 0%/15%/20% LTCG stacking, IRS provisional income Social Security taxability (up to 85%), SECURE 2.0 RMD starting age (73 for birth years 1951–1959; 75 for birth years 1960+ based on 2026 reference year) with IRS Uniform Lifetime Table divisors, and 5-year Roth conversion ladder seasoning. For educational planning; consult a licensed CPA for personalized tax return projections.
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification for CSV Export -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700">
+    CSV schedule downloaded.
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & GLOBAL VARIABLES
+    // =========================================================================
+    const CURRENT_CALENDAR_YEAR = 2026;
+    let isRealDollars = true; // true = Today's Dollars (Inflation-Adjusted), false = Future Nominal Dollars
+    let portfolioChartInstance = null;
+    let cashFlowChartInstance = null;
+    let latestSchedule = [];
+    let isLedgerOpen = true;
+    let isAuditOpen = true;
+
+    // IRS Uniform Lifetime Table (Distribution Period by Age) for IRC §401(a)(9) RMDs
+    const IRS_UNIFORM_LIFETIME_TABLE = {
+      72: 27.4, 73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0, 79: 21.1,
+      80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7, 84: 16.8, 85: 16.0, 86: 15.2, 87: 14.4,
+      88: 13.7, 89: 12.9, 90: 12.2, 91: 11.5, 92: 10.8, 93: 10.1, 94: 9.5, 95: 8.9,
+      96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4, 101: 6.0, 102: 5.6, 103: 5.2,
+      104: 4.9, 105: 4.6
+    };
+
+    // 2026 U.S. Federal Tax Parameters (in 2026 Real Dollars)
+    const TAX_PARAMS_2026 = {
+      single: {
+        stdDeduction: 16100,
+        ordinaryBrackets: [
+          { limit: 12400, rate: 0.10 },
+          { limit: 50400, rate: 0.12 },
+          { limit: 105700, rate: 0.22 },
+          { limit: 201775, rate: 0.24 },
+          { limit: 256225, rate: 0.32 },
+          { limit: 640600, rate: 0.35 },
+          { limit: Infinity, rate: 0.37 }
+        ],
+        ltcgZeroLimit: 49700,
+        ltcgFifteenLimit: 545500,
+        aca400FPL: 62600,
+        irmaaStartMAGI: 109000
+      },
+      mfj: {
+        stdDeduction: 32200,
+        ordinaryBrackets: [
+          { limit: 24800, rate: 0.10 },
+          { limit: 100800, rate: 0.12 },
+          { limit: 211400, rate: 0.22 },
+          { limit: 403550, rate: 0.24 },
+          { limit: 512450, rate: 0.32 },
+          { limit: 768700, rate: 0.35 },
+          { limit: Infinity, rate: 0.37 }
+        ],
+        ltcgZeroLimit: 99400,
+        ltcgFifteenLimit: 613700,
+        aca400FPL: 84600,
+        irmaaStartMAGI: 218000
+      }
+    };
+
+    const PRESETS = {
+      aggressive: {
+        currentAge: 34,
+        retireAge: 45,
+        endAge: 92,
+        taxableBalance: 280000,
+        taxableBasisPct: 70,
+        preTaxBalance: 240000,
+        rothBalance: 110000,
+        taxableContrib: 42000,
+        retirementContrib: 30500,
+        spendGoGo: 70000,
+        acaHealthcareAnnual: 11000,
+        spendSlowGo: 64000,
+        spendNoGo: 52000,
+        filingStatus: 'mfj',
+        stateTaxRate: 0.0,
+        ssMonthlyFRA: 2100,
+        ssAge: 67,
+        enableRothLadder: true,
+        rothLadderCeiling: '12',
+        nominalReturn: 7.8,
+        inflationRate: 2.5
+      },
+      balanced: {
+        currentAge: 38,
+        retireAge: 52,
+        endAge: 92,
+        taxableBalance: 350000,
+        taxableBasisPct: 65,
+        preTaxBalance: 450000,
+        rothBalance: 150000,
+        taxableContrib: 30000,
+        retirementContrib: 30500,
+        spendGoGo: 85000,
+        acaHealthcareAnnual: 12000,
+        spendSlowGo: 75000,
+        spendNoGo: 60000,
+        filingStatus: 'mfj',
+        stateTaxRate: 0.0,
+        ssMonthlyFRA: 2400,
+        ssAge: 67,
+        enableRothLadder: true,
+        rothLadderCeiling: '12',
+        nominalReturn: 7.5,
+        inflationRate: 2.5
+      },
+      fat: {
+        currentAge: 42,
+        retireAge: 55,
+        endAge: 95,
+        taxableBalance: 950000,
+        taxableBasisPct: 55,
+        preTaxBalance: 1150000,
+        rothBalance: 320000,
+        taxableContrib: 65000,
+        retirementContrib: 38000,
+        spendGoGo: 150000,
+        acaHealthcareAnnual: 18000,
+        spendSlowGo: 130000,
+        spendNoGo: 105000,
+        filingStatus: 'mfj',
+        stateTaxRate: 4.5,
+        ssMonthlyFRA: 3100,
+        ssAge: 70,
+        enableRothLadder: true,
+        rothLadderCeiling: '22',
+        nominalReturn: 7.5,
+        inflationRate: 2.5
+      }
+    };
+
+    // =========================================================================
+    // FORMATTING & CPA TAX HELPERS
+    // =========================================================================
+    function formatCurrency(val, compact = false) {
+      if (!isFinite(val)) return '$0';
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      if (compact) {
+        if (abs >= 1_000_000) return sign + '$' + (abs / 1_000_000).toFixed(2) + 'M';
+        if (abs >= 1_000) return sign + '$' + Math.round(abs / 1_000) + 'k';
+      }
+      return sign + '$' + Math.round(abs).toLocaleString('en-US');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    // Social Security Early Reduction / Delayed Retirement Credits around FRA 67
+    function getSSAdjustmentFactor(claimAge) {
+      const fra = 67;
+      if (claimAge === fra) return 1.0;
+      if (claimAge < fra) {
+        const monthsEarly = (fra - claimAge) * 12;
+        if (monthsEarly <= 36) {
+          return 1 - monthsEarly * (5 / 900);
+        } else {
+          return 1 - 36 * (5 / 900) - (monthsEarly - 36) * (5 / 1200);
+        }
+      } else {
+        const yearsDelayed = claimAge - fra;
+        return 1 + yearsDelayed * 0.08;
+      }
+    }
+
+    // SECURE 2.0 RMD Starting Age (73 if born 1951-1959; 75 if born 1960+)
+    function getRMDStartAge(currentAge) {
+      const birthYear = CURRENT_CALENDAR_YEAR - currentAge;
+      return birthYear >= 1960 ? 75 : 73;
+    }
+
+    function getRMDDivisor(age) {
+      if (age < 72) return Infinity;
+      return IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, age)] || 4.6;
+    }
+
+    // Compute Federal + State Income Tax (all inputs in Real 2026 Dollars, scaled back by inflationFactor)
+    function calculateAnnualTaxes({
+      ordinaryIncomeReal, // Pre-Tax withdrawals + Roth conversions
+      ltcgReal,           // Realized capital gain portion from Taxable Brokerage
+      ssBenefitReal,      // Gross Social Security benefit
+      filingStatus,
+      stateTaxRate,
+      inflationFactor
+    }) {
+      const params = TAX_PARAMS_2026[filingStatus];
+
+      // 1. Determine Taxable Portion of Social Security (IRS Provisional Income Formula, unindexed thresholds)
+      // Scale provisional thresholds roughly with partial inflation dampening, or standard IRS thresholds
+      const provisionalIncome = ordinaryIncomeReal + ltcgReal + 0.5 * ssBenefitReal;
+      const base1 = filingStatus === 'mfj' ? 32000 : 25000;
+      const base2 = filingStatus === 'mfj' ? 44000 : 34000;
+      let taxableSSReal = 0;
+      if (ssBenefitReal > 0 && provisionalIncome > base1) {
+        if (provisionalIncome <= base2) {
+          taxableSSReal = Math.min(0.5 * ssBenefitReal, 0.5 * (provisionalIncome - base1));
+        } else {
+          const tier1 = filingStatus === 'mfj' ? 6000 : 4500;
+          taxableSSReal = Math.min(0.85 * ssBenefitReal, tier1 + 0.85 * (provisionalIncome - base2));
+        }
+      }
+
+      const agiReal = ordinaryIncomeReal + ltcgReal + taxableSSReal;
+      const totalTaxableIncomeReal = Math.max(0, agiReal - params.stdDeduction);
+
+      // Ordinary taxable income sits at the bottom of the stack; LTCG stacks on top
+      const ordinaryTaxableReal = Math.max(0, ordinaryIncomeReal + taxableSSReal - params.stdDeduction);
+      const ltcgTaxableReal = Math.max(0, totalTaxableIncomeReal - ordinaryTaxableReal);
+
+      // 2. Federal Ordinary Progressive Tax
+      let fedOrdinaryTaxReal = 0;
+      let prevLimit = 0;
+      for (const b of params.ordinaryBrackets) {
+        if (ordinaryTaxableReal > prevLimit) {
+          const taxableInBracket = Math.min(ordinaryTaxableReal, b.limit) - prevLimit;
+          fedOrdinaryTaxReal += taxableInBracket * b.rate;
+          prevLimit = b.limit;
+        } else {
+          break;
+        }
+      }
+
+      // 3. Federal LTCG Tax (Stacked on top of Ordinary Taxable Income)
+      let fedLtcgTaxReal = 0;
+      if (ltcgTaxableReal > 0) {
+        const stackStart = ordinaryTaxableReal;
+        const stackEnd = ordinaryTaxableReal + ltcgTaxableReal;
+
+        // Portion in 15% LTCG bracket
+        const start15 = Math.max(stackStart, params.ltcgZeroLimit);
+        const end15 = Math.min(stackEnd, params.ltcgFifteenLimit);
+        if (end15 > start15) {
+          fedLtcgTaxReal += (end15 - start15) * 0.15;
+        }
+
+        // Portion in 20% LTCG bracket
+        const start20 = Math.max(stackStart, params.ltcgFifteenLimit);
+        if (stackEnd > start20) {
+          fedLtcgTaxReal += (stackEnd - start20) * 0.20;
+        }
+      }
+
+      // 4. State Income Tax (applied to AGI excluding Social Security, as most states exempt SS)
+      const stateTaxableReal = Math.max(0, ordinaryIncomeReal + ltcgReal - params.stdDeduction * 0.5);
+      const stateTaxReal = stateTaxableReal * stateTaxRate;
+
+      const totalTaxReal = fedOrdinaryTaxReal + fedLtcgTaxReal + stateTaxReal;
+      return {
+        totalTaxNominal: totalTaxReal * inflationFactor,
+        totalTaxReal,
+        agiReal,
+        taxableSSReal,
+        fedOrdinaryTaxReal,
+        fedLtcgTaxReal,
+        stateTaxReal
+      };
+    }
+
+    // =========================================================================
+    // INPUT READING & UI SYNCHRONIZATION
+    // =========================================================================
+    function getInputs() {
+      let currentAge = parseInt(document.getElementById('currentAge').value, 10) || 38;
+      let retireAge = parseInt(document.getElementById('retireAge').value, 10) || 52;
+      let endAge = parseInt(document.getElementById('endAge').value, 10) || 92;
+
+      if (retireAge < currentAge) {
+        retireAge = currentAge;
+        document.getElementById('retireAge').value = retireAge;
+      }
+      if (endAge <= retireAge) {
+        endAge = Math.min(105, retireAge + 5);
+        document.getElementById('endAge').value = endAge;
+      }
+
+      const taxableBalance = Math.max(0, parseFloat(document.getElementById('taxableBalance').value) || 0);
+      const taxableBasisPct = (parseFloat(document.getElementById('taxableBasisPct').value) || 65) / 100;
+      const preTaxBalance = Math.max(0, parseFloat(document.getElementById('preTaxBalance').value) || 0);
+      const rothBalance = Math.max(0, parseFloat(document.getElementById('rothBalance').value) || 0);
+
+      const taxableContrib = Math.max(0, parseFloat(document.getElementById('taxableContrib').value) || 0);
+      const retirementContrib = Math.max(0, parseFloat(document.getElementById('retirementContrib').value) || 0);
+
+      const spendGoGo = Math.max(0, parseFloat(document.getElementById('spendGoGo').value) || 0);
+      const acaHealthcareAnnual = Math.max(0, parseFloat(document.getElementById('acaHealthcareAnnual').value) || 0);
+      const spendSlowGo = Math.max(0, parseFloat(document.getElementById('spendSlowGo').value) || 0);
+      const spendNoGo = Math.max(0, parseFloat(document.getElementById('spendNoGo').value) || 0);
+
+      const filingStatus = document.getElementById('filingStatus').value || 'mfj';
+      const stateTaxRate = (parseFloat(document.getElementById('stateTaxRate').value) || 0) / 100;
+
+      const ssMonthlyFRA = Math.max(0, parseFloat(document.getElementById('ssMonthlyFRA').value) || 0);
+      const ssAge = parseInt(document.getElementById('ssAge').value, 10) || 67;
+      const ssFactor = getSSAdjustmentFactor(ssAge);
+      const ssBenefit = ssMonthlyFRA * 12 * ssFactor;
+
+      const enableRothLadder = document.getElementById('enableRothLadder').checked;
+      const rothLadderCeiling = parseInt(document.getElementById('rothLadderCeiling').value, 10) || 12;
+
+      const nominalReturn = (parseFloat(document.getElementById('nominalReturn').value) || 7.5) / 100;
+      const inflationRate = (parseFloat(document.getElementById('inflationRate').value) || 2.5) / 100;
+
+      return {
+        currentAge,
+        retireAge,
+        endAge,
+        taxableBalance,
+        taxableBasisPct,
+        preTaxBalance,
+        rothBalance,
+        taxableContrib,
+        retirementContrib,
+        spendGoGo,
+        acaHealthcareAnnual,
+        spendSlowGo,
+        spendNoGo,
+        filingStatus,
+        stateTaxRate,
+        ssMonthlyFRA,
+        ssAge,
+        ssFactor,
+        ssBenefit,
+        enableRothLadder,
+        rothLadderCeiling,
+        nominalReturn,
+        inflationRate
+      };
+    }
+
+    function syncLabels(inp) {
+      document.getElementById('val-currentAge').textContent = inp.currentAge;
+      document.getElementById('val-retireAge').textContent = inp.retireAge;
+      document.getElementById('val-endAge').textContent = inp.endAge;
+      document.getElementById('val-taxableBasisPct').textContent = Math.round(inp.taxableBasisPct * 100);
+      document.getElementById('val-taxableGainPct').textContent = Math.round((1 - inp.taxableBasisPct) * 100);
+      document.getElementById('val-stateTaxRate').textContent = (inp.stateTaxRate * 100).toFixed(1);
+      document.getElementById('val-ssAge').textContent = inp.ssAge;
+      document.getElementById('val-ssAdjFactor').textContent = Math.round(inp.ssFactor * 100) + '%';
+      document.getElementById('val-ssAdjustedAnnual').textContent = formatCurrency(inp.ssBenefit) + '/yr';
+      document.getElementById('val-nominalReturn').textContent = (inp.nominalReturn * 100).toFixed(1);
+      document.getElementById('val-inflationRate').textContent = (inp.inflationRate * 100).toFixed(1);
+
+      const ladderControls = document.getElementById('roth-ladder-controls');
+      if (inp.enableRothLadder) {
+        ladderControls.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        ladderControls.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      const yrsToRetire = Math.max(0, inp.retireAge - inp.currentAge);
+      document.getElementById('years-to-retire-badge').textContent =
+        yrsToRetire === 0 ? 'Retiring now' : `${yrsToRetire} yr${yrsToRetire === 1 ? '' : 's'} to retire`;
+
+      const totalAssets = inp.taxableBalance + inp.preTaxBalance + inp.rothBalance;
+      document.getElementById('total-current-assets').textContent = formatCurrency(totalAssets);
+
+      const totalSavings = inp.taxableContrib + inp.retirementContrib;
+      document.getElementById('total-annual-savings').textContent = formatCurrency(totalSavings) + '/yr';
+
+      const gogoEnd = Math.min(inp.endAge, 64);
+      document.getElementById('label-gogo-ages').textContent =
+        inp.retireAge <= 64 ? `Ages ${inp.retireAge}–${gogoEnd}` : 'Skipped (Retire ≥65)';
+
+      const slowgoStart = Math.max(inp.retireAge, 65);
+      const slowgoEnd = Math.min(inp.endAge, 79);
+      document.getElementById('label-slowgo-ages').textContent =
+        slowgoStart <= 79 ? `Ages ${slowgoStart}–${slowgoEnd}` : 'Skipped (Retire ≥80)';
+
+      const nogoStart = Math.max(inp.retireAge, 80);
+      document.getElementById('label-nogo-ages').textContent =
+        nogoStart <= inp.endAge ? `Ages ${nogoStart}–${inp.endAge}` : `Ages 80+`;
+
+      document.querySelectorAll('.kpi-retire-age').forEach(el => (el.textContent = inp.retireAge));
+      document.querySelectorAll('.kpi-end-age').forEach(el => (el.textContent = inp.endAge));
+      document.getElementById('ledger-dollar-label').textContent = isRealDollars ? "Today's Dollars (Real)" : "Future Dollars (Nominal)";
+    }
+
+    // =========================================================================
+    // SENIOR CPA PROJECTION ENGINE (TAX GROSS-UP, RMDs, ROTH LADDER, ACA/IRMAA)
+    // =========================================================================
+    function runProjection(inp) {
+      const schedule = [];
+      let taxable = inp.taxableBalance;
+      let taxableBasis = inp.taxableBalance * inp.taxableBasisPct;
+      let preTax = inp.preTaxBalance;
+      let roth = inp.rothBalance;
+
+      // Track original Roth contribution basis + seasoned Roth conversions (5-year rule queue)
+      let rothPenaltyFreeBasis = inp.rothBalance * 0.65;
+      const rothConversionQueue = []; // { unlockAge, amountNominal }
+
+      const preTaxAnnualAdd = inp.retirementContrib * 0.65;
+      const rothAnnualAdd = inp.retirementContrib * 0.35;
+      const rmdStartAge = getRMDStartAge(inp.currentAge);
+      const taxParams = TAX_PARAMS_2026[inp.filingStatus];
+
+      let retireNestEggReal = 0;
+      let retireNestEggNominal = 0;
+      let retireLiquidBridgeReal = 0;
+      let retireLiquidBridgeNominal = 0;
+
+      let bridgeSpendingNeedReal = 0;
+      let bridgeShortfallYears = 0;
+
+      let totalRetirementSpendReal = 0;
+      let totalGrossWithdrawalsReal = 0;
+      let totalTaxesPaidReal = 0;
+      let totalRothConvertedReal = 0;
+      let totalExcessRmdReinvestedReal = 0;
+      let acaCliffYears = 0;
+      let irmaaYears = 0;
+      let retirementYearCount = 0;
+
+      for (let age = inp.currentAge; age <= inp.endAge; age++) {
+        const yearIndex = age - inp.currentAge;
+        const inflationFactor = Math.pow(1 + inp.inflationRate, yearIndex);
+        const isRetired = age >= inp.retireAge;
+
+        // Unlock any 5-year seasoned Roth conversions
+        for (let i = rothConversionQueue.length - 1; i >= 0; i--) {
+          if (age >= rothConversionQueue[i].unlockAge) {
+            rothPenaltyFreeBasis += rothConversionQueue[i].amountNominal;
+            rothConversionQueue.splice(i, 1);
+          }
+        }
+
+        const startTotalNominal = taxable + preTax + roth;
+
+        if (age === inp.retireAge) {
+          retireNestEggNominal = startTotalNominal;
+          retireNestEggReal = startTotalNominal / inflationFactor;
+          retireLiquidBridgeNominal = taxable + rothPenaltyFreeBasis;
+          retireLiquidBridgeReal = retireLiquidBridgeNominal / inflationFactor;
+        }
+
+        // Determine Life Phase & After-Tax Living Need (including Pre-Medicare ACA Healthcare <65)
+        let phase = 'Accumulation';
+        let livingSpendReal = 0;
+        let acaSpendReal = 0;
+        let baseSpendReal = 0;
+
+        if (isRetired) {
+          retirementYearCount++;
+          if (age < 65) {
+            phase = 'Go-Go';
+            livingSpendReal = inp.spendGoGo;
+            acaSpendReal = inp.acaHealthcareAnnual;
+            baseSpendReal = livingSpendReal + acaSpendReal;
+          } else if (age < 80) {
+            phase = 'Slow-Go';
+            livingSpendReal = inp.spendSlowGo;
+            baseSpendReal = livingSpendReal;
+          } else {
+            phase = 'No-Go';
+            livingSpendReal = inp.spendNoGo;
+            baseSpendReal = livingSpendReal;
+          }
+          totalRetirementSpendReal += baseSpendReal;
+
+          if (age < 60) {
+            const weight = age === 59 ? 0.5 : 1.0;
+            bridgeSpendingNeedReal += baseSpendReal * weight;
+          }
+        }
+
+        const livingSpendNominal = livingSpendReal * inflationFactor;
+        const acaSpendNominal = acaSpendReal * inflationFactor;
+        const spendNominal = baseSpendReal * inflationFactor;
+        const ssNominal = isRetired && age >= inp.ssAge ? inp.ssBenefit * inflationFactor : 0;
+        const ssReal = ssNominal / inflationFactor;
+
+        let netContributionNominal = 0;
+        let grossWithdrawalNominal = 0;
+        let rmdRequiredNominal = 0;
+        let rothConversionNominal = 0;
+        let excessRmdReinvestedNominal = 0;
+        let estTaxNominal = 0;
+
+        if (!isRetired) {
+          // =================================================================
+          // ACCUMULATION PHASE
+          // =================================================================
+          const taxableAddNominal = inp.taxableContrib * inflationFactor;
+          const preTaxAddNominal = preTaxAnnualAdd * inflationFactor;
+          const rothAddNominal = rothAnnualAdd * inflationFactor;
+
+          netContributionNominal = taxableAddNominal + preTaxAddNominal + rothAddNominal;
+
+          taxable = taxable * (1 + inp.nominalReturn) + taxableAddNominal;
+          taxableBasis += taxableAddNominal;
+          preTax = preTax * (1 + inp.nominalReturn) + preTaxAddNominal;
+          roth = roth * (1 + inp.nominalReturn) + rothAddNominal;
+          rothPenaltyFreeBasis += rothAddNominal;
+        } else {
+          // =================================================================
+          // RETIREMENT DISTRIBUTION & TAX ENGINE
+          // =================================================================
+          // Apply portfolio growth first (start-of-year balance grows through year)
+          const startTaxableGrow = taxable * (1 + inp.nominalReturn);
+          const startPreTaxGrow = preTax * (1 + inp.nominalReturn);
+          const startRothGrow = roth * (1 + inp.nominalReturn);
+
+          // 1. SECURE 2.0 Required Minimum Distribution (based on prior year-end preTax balance)
+          if (age >= rmdStartAge && preTax > 0) {
+            const divisor = getRMDDivisor(age);
+            rmdRequiredNominal = Math.min(startPreTaxGrow, preTax / divisor);
+          }
+
+          // Net after-tax spending gap after Social Security
+          const netSpendGapNominal = Math.max(0, spendNominal - ssNominal);
+
+          // 2. Iterative Tax Gross-Up Solver (converges federal + state taxes on withdrawals & conversions)
+          let drawTaxable = 0;
+          let drawPreTax = rmdRequiredNominal;
+          let drawRoth = 0;
+          let convPreTaxToRoth = 0;
+          let taxResult = { totalTaxNominal: 0, totalTaxReal: 0, agiReal: 0 };
+
+          for (let iter = 0; iter < 6; iter++) {
+            const totalCashNeededNominal = netSpendGapNominal + taxResult.totalTaxNominal;
+            let remNeed = totalCashNeededNominal;
+
+            drawTaxable = 0;
+            drawPreTax = rmdRequiredNominal;
+            drawRoth = 0;
+
+            // Step A: RMD must come out of Pre-Tax first
+            const rmdUsedForSpend = Math.min(remNeed, drawPreTax);
+            remNeed -= rmdUsedForSpend;
+
+            if (age < 60) {
+              // Pre-59½ Bridge Sequencing:
+              // 1) Taxable Brokerage (no early withdrawal penalty)
+              const takeTaxable = Math.min(remNeed, startTaxableGrow);
+              drawTaxable += takeTaxable;
+              remNeed -= takeTaxable;
+
+              // 2) Seasoned Roth Basis / Contributions (penalty-free & tax-free)
+              const availRothBasis = Math.min(startRothGrow, rothPenaltyFreeBasis);
+              const takeRothBasis = Math.min(remNeed, availRothBasis);
+              drawRoth += takeRothBasis;
+              remNeed -= takeRothBasis;
+
+              // 3) Emergency fallback if bridge buckets exhausted before 59½
+              if (remNeed > 0) {
+                const takePreTaxEarly = Math.min(remNeed, Math.max(0, startPreTaxGrow - drawPreTax));
+                drawPreTax += takePreTaxEarly;
+                remNeed -= takePreTaxEarly;
+              }
+              if (remNeed > 0) {
+                const takeRothRest = Math.min(remNeed, Math.max(0, startRothGrow - drawRoth));
+                drawRoth += takeRothRest;
+                remNeed -= takeRothRest;
+              }
+            } else {
+              // Age 60+ Penalty-Free Sequencing:
+              // 1) Fill low ordinary brackets (up to 12% ceiling) from Pre-Tax to prevent massive RMD spikes
+              const targetOrdinaryReal = taxParams.stdDeduction + taxParams.ordinaryBrackets[1].limit;
+              const targetOrdinaryNominal = targetOrdinaryReal * inflationFactor;
+              const roomInLowBrackets = Math.max(0, targetOrdinaryNominal - drawPreTax);
+              const takePreTaxBracket = Math.min(remNeed, roomInLowBrackets, Math.max(0, startPreTaxGrow - drawPreTax));
+              drawPreTax += takePreTaxBracket;
+              remNeed -= takePreTaxBracket;
+
+              // 2) Taxable Brokerage (0%/15% LTCG + basis recovery)
+              const takeTaxable = Math.min(remNeed, startTaxableGrow);
+              drawTaxable += takeTaxable;
+              remNeed -= takeTaxable;
+
+              // 3) Remaining Pre-Tax
+              const takePreTaxMore = Math.min(remNeed, Math.max(0, startPreTaxGrow - drawPreTax));
+              drawPreTax += takePreTaxMore;
+              remNeed -= takePreTaxMore;
+
+              // 4) Tax-Free Roth
+              const takeRoth = Math.min(remNeed, startRothGrow);
+              drawRoth += takeRoth;
+              remNeed -= takeRoth;
+            }
+
+            // 3. Optional 5-Year Roth Conversion Ladder (active prior to RMD start age)
+            convPreTaxToRoth = 0;
+            if (inp.enableRothLadder && age < rmdStartAge) {
+              const remPreTaxAfterDraw = Math.max(0, startPreTaxGrow - drawPreTax);
+              if (remPreTaxAfterDraw > 0) {
+                let ceilingReal = taxParams.stdDeduction;
+                if (inp.rothLadderCeiling === 12) {
+                  ceilingReal = taxParams.stdDeduction + taxParams.ordinaryBrackets[1].limit;
+                } else if (inp.rothLadderCeiling === 22) {
+                  ceilingReal = taxParams.stdDeduction + taxParams.ordinaryBrackets[2].limit;
+                }
+                const currentOrdinaryReal = drawPreTax / inflationFactor;
+                const convRoomReal = Math.max(0, ceilingReal - currentOrdinaryReal);
+                convPreTaxToRoth = Math.min(remPreTaxAfterDraw, convRoomReal * inflationFactor);
+              }
+            }
+
+            // Calculate Taxable Gain Ratio on Taxable Brokerage Withdrawal
+            const gainRatio = startTaxableGrow > 0
+              ? Math.max(0, Math.min(1, 1 - taxableBasis / startTaxableGrow))
+              : 0;
+            const realizedLtcgNominal = drawTaxable * gainRatio;
+
+            taxResult = calculateAnnualTaxes({
+              ordinaryIncomeReal: (drawPreTax + convPreTaxToRoth) / inflationFactor,
+              ltcgReal: realizedLtcgNominal / inflationFactor,
+              ssBenefitReal: ssReal,
+              filingStatus: inp.filingStatus,
+              stateTaxRate: inp.stateTaxRate,
+              inflationFactor
+            });
+          }
+
+          estTaxNominal = taxResult.totalTaxNominal;
+          rothConversionNominal = convPreTaxToRoth;
+          grossWithdrawalNominal = drawTaxable + drawPreTax + drawRoth;
+
+          // Check if RMD + Social Security exceeded net spending + taxes; reinvest surplus into Taxable
+          const totalInflowAfterTax = ssNominal + grossWithdrawalNominal - estTaxNominal;
+          excessRmdReinvestedNominal = Math.max(0, totalInflowAfterTax - spendNominal);
+
+          // Update Taxable Brokerage & Basis
+          const gainRatioFinal = startTaxableGrow > 0
+            ? Math.max(0, Math.min(1, 1 - taxableBasis / startTaxableGrow))
+            : 0;
+          const basisReturned = drawTaxable * (1 - gainRatioFinal);
+          taxableBasis = Math.max(0, taxableBasis - basisReturned) + excessRmdReinvestedNominal;
+          taxable = Math.max(0, startTaxableGrow - drawTaxable) + excessRmdReinvestedNominal;
+
+          // Update Pre-Tax Balance
+          preTax = Math.max(0, startPreTaxGrow - drawPreTax - rothConversionNominal);
+
+          // Update Roth Balance & 5-Year Seasoned Queue
+          roth = Math.max(0, startRothGrow - drawRoth) + rothConversionNominal;
+          rothPenaltyFreeBasis = Math.max(0, rothPenaltyFreeBasis - drawRoth);
+          if (rothConversionNominal > 0) {
+            rothConversionQueue.push({
+              unlockAge: age + 5,
+              amountNominal: rothConversionNominal
+            });
+          }
+
+          // Track CPA Audit Metrics (Bridge shortfalls, ACA 400% FPL cliff, Medicare IRMAA)
+          if (age < 60 && (taxable + rothPenaltyFreeBasis) <= 1 && spendNominal > ssNominal) {
+            bridgeShortfallYears++;
+          }
+          if (age < 65 && acaSpendReal > 0 && taxResult.agiReal > taxParams.aca400FPL) {
+            acaCliffYears++;
+          }
+          if (age >= 65 && taxResult.agiReal > taxParams.irmaaStartMAGI) {
+            irmaaYears++;
+          }
+
+          totalGrossWithdrawalsReal += grossWithdrawalNominal / inflationFactor;
+          totalTaxesPaidReal += estTaxNominal / inflationFactor;
+          totalRothConvertedReal += rothConversionNominal / inflationFactor;
+          totalExcessRmdReinvestedReal += excessRmdReinvestedNominal / inflationFactor;
+        }
+
+        const endTotalNominal = taxable + preTax + roth;
+        const netPortfolioDrawActualNominal = Math.max(0, grossWithdrawalNominal - estTaxNominal - excessRmdReinvestedNominal);
+
+        schedule.push({
+          calendarYear: CURRENT_CALENDAR_YEAR + yearIndex,
+          age,
+          phase,
+          isRetired,
+          inflationFactor,
+          startTotalNominal,
+          livingSpendNominal,
+          acaSpendNominal,
+          spendNominal,
+          ssNominal,
+          netContributionNominal,
+          grossWithdrawalNominal,
+          netPortfolioDrawActualNominal,
+          rmdRequiredNominal,
+          rothConversionNominal,
+          excessRmdReinvestedNominal,
+          estTaxNominal,
+          endTaxableNominal: taxable,
+          endPreTaxNominal: preTax,
+          endRothNominal: roth,
+          endTotalNominal,
+          // Real (Today's Dollars)
+          startTotalReal: startTotalNominal / inflationFactor,
+          livingSpendReal,
+          acaSpendReal,
+          spendReal: baseSpendReal,
+          ssReal,
+          netContributionReal: netContributionNominal / inflationFactor,
+          grossWithdrawalReal: grossWithdrawalNominal / inflationFactor,
+          netPortfolioDrawActualReal: netPortfolioDrawActualNominal / inflationFactor,
+          rmdRequiredReal: rmdRequiredNominal / inflationFactor,
+          rothConversionReal: rothConversionNominal / inflationFactor,
+          excessRmdReinvestedReal: excessRmdReinvestedNominal / inflationFactor,
+          estTaxReal: estTaxNominal / inflationFactor,
+          endTaxableReal: taxable / inflationFactor,
+          endPreTaxReal: preTax / inflationFactor,
+          endRothReal: roth / inflationFactor,
+          endTotalReal: endTotalNominal / inflationFactor
+        });
+      }
+
+      const lastRow = schedule[schedule.length - 1];
+      const finalBalanceReal = lastRow ? lastRow.endTotalReal : 0;
+      const finalBalanceNominal = lastRow ? lastRow.endTotalNominal : 0;
+      const depletedRow = schedule.find(r => r.isRetired && r.endTotalNominal <= 1);
+      const depletionAge = depletedRow ? depletedRow.age : null;
+
+      const effectiveTaxRate = totalGrossWithdrawalsReal + totalRothConvertedReal > 0
+        ? (totalTaxesPaidReal / (totalGrossWithdrawalsReal + totalRothConvertedReal)) * 100
+        : 0;
+      const avgAnnualTaxDragReal = retirementYearCount > 0 ? totalTaxesPaidReal / retirementYearCount : 0;
+
+      return {
+        schedule,
+        rmdStartAge,
+        retireNestEggReal,
+        retireNestEggNominal,
+        retireLiquidBridgeReal,
+        retireLiquidBridgeNominal,
+        bridgeSpendingNeedReal,
+        bridgeShortfallYears,
+        finalBalanceReal,
+        finalBalanceNominal,
+        depletionAge,
+        totalRetirementSpendReal,
+        totalGrossWithdrawalsReal,
+        totalTaxesPaidReal,
+        totalRothConvertedReal,
+        totalExcessRmdReinvestedReal,
+        effectiveTaxRate,
+        avgAnnualTaxDragReal,
+        acaCliffYears,
+        irmaaYears
+      };
+    }
+
+    // =========================================================================
+    // DASHBOARD KPI & SENIOR CPA AUDIT FINDINGS RENDERER
+    // =========================================================================
+    function updateDashboard(inp, res) {
+      const nestEgg = isRealDollars ? res.retireNestEggReal : res.retireNestEggNominal;
+      document.getElementById('kpi-retire-nestegg').textContent = formatCurrency(nestEgg, true);
+
+      const firstRetireRow = res.schedule.find(r => r.isRetired);
+      const initialDrawReal = firstRetireRow ? firstRetireRow.grossWithdrawalReal : 0;
+      const initialWR = res.retireNestEggReal > 0 ? (initialDrawReal / res.retireNestEggReal) * 100 : 0;
+      const wrEl = document.getElementById('kpi-initial-wr');
+      wrEl.textContent = initialWR.toFixed(2) + '%';
+      wrEl.className = initialWR <= 4.2
+        ? 'font-bold text-emerald-700 tabular-nums'
+        : initialWR <= 5.0
+          ? 'font-bold text-amber-600 tabular-nums'
+          : 'font-bold text-rose-600 tabular-nums';
+
+      // KPI 2: Ending Balance & Funded Status
+      const endBal = isRealDollars ? res.finalBalanceReal : res.finalBalanceNominal;
+      document.getElementById('kpi-end-balance').textContent = formatCurrency(endBal, true);
+
+      const statusBadge = document.getElementById('kpi-plan-status-badge');
+      if (!res.depletionAge) {
+        statusBadge.textContent = '100% Funded';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        statusBadge.textContent = `Depletes Age ${res.depletionAge}`;
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
+      }
+
+      const realReturn = ((1 + inp.nominalReturn) / (1 + inp.inflationRate) - 1) * 100;
+      document.getElementById('kpi-real-return').textContent =
+        (realReturn >= 0 ? '+' : '') + realReturn.toFixed(2) + '% / yr';
+
+      // KPI 3: Age 59.5 Bridge & RMD Age
+      const bridgeMetricEl = document.getElementById('kpi-bridge-metric');
+      const bridgeBadgeEl = document.getElementById('kpi-bridge-badge');
+      document.getElementById('kpi-rmd-age').textContent = `Age ${res.rmdStartAge}`;
+
+      if (inp.retireAge >= 60) {
+        bridgeMetricEl.innerHTML = `No Bridge Needed <span class="text-xs font-normal text-slate-500">(≥60)</span>`;
+        bridgeBadgeEl.textContent = 'Penalty-Free';
+        bridgeBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        const liquidBridge = isRealDollars ? res.retireLiquidBridgeReal : res.retireLiquidBridgeNominal;
+        bridgeMetricEl.innerHTML = `${formatCurrency(liquidBridge, true)} <span class="text-xs font-normal text-slate-500">liquid</span>`;
+        if (res.bridgeShortfallYears === 0) {
+          bridgeBadgeEl.textContent = 'Bridge Covered';
+          bridgeBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        } else {
+          bridgeBadgeEl.textContent = `${res.bridgeShortfallYears} Yr Gap`;
+          bridgeBadgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+        }
+      }
+
+      // KPI 4: Effective Tax Rate & Roth Ladder Status
+      document.getElementById('kpi-effective-tax').textContent = res.effectiveTaxRate.toFixed(1) + '%';
+      document.getElementById('kpi-annual-tax-drag').textContent = formatCurrency(res.avgAnnualTaxDragReal) + '/yr';
+      const rothBadge = document.getElementById('kpi-roth-badge');
+      if (inp.enableRothLadder && res.totalRothConvertedReal > 0) {
+        rothBadge.textContent = 'Ladder Active';
+        rothBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      } else if (inp.enableRothLadder) {
+        rothBadge.textContent = 'Ladder Ready';
+        rothBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800';
+      } else {
+        rothBadge.textContent = 'Ladder Off';
+        rothBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+      }
+
+      // Senior CPA Review & Tax Audit Findings Cards
+      const insights = [];
+
+      // Finding 1: Age 59½ Liquidity & IRC §72(t) SEPP Diagnostic
+      if (inp.retireAge < 60) {
+        if (res.bridgeShortfallYears === 0) {
+          insights.push({
+            tag: 'PASS · IRC §72(t) BRIDGE',
+            tagColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30',
+            title: `Age ${inp.retireAge}→59½ Penalty-Free Bridge Verified`,
+            body: `Your Taxable Brokerage (${formatCurrency(inp.taxableBalance, true)} starting) plus seasoned Roth conversion basis covers ${formatCurrency(res.bridgeSpendingNeedReal, true)} in pre-59½ spending without triggering the 10% IRC §72(t) early distribution penalty.`
+          });
+        } else {
+          insights.push({
+            tag: 'ACTION · IRC §72(t) SEPP',
+            tagColor: 'text-amber-300 bg-amber-500/20 border-amber-500/30',
+            title: `Pre-59½ Liquidity Shortfall (${res.bridgeShortfallYears} Yrs)`,
+            body: `Taxable and seasoned Roth basis run out before age 59½. Consider setting up Substantially Equal Periodic Payments (IRC §72(t) SEPP) or increasing taxable brokerage savings prior to retirement.`
+          });
+        }
+      } else {
+        insights.push({
+          tag: 'PASS · PENALTY-FREE ACCESS',
+          tagColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30',
+          title: `Retiring at Age ${inp.retireAge} Avoids 10% Early Penalty`,
+          body: `Because distributions begin at or after age 59½, all Pre-Tax 401(k)/IRA and Roth accounts are accessible penalty-free, allowing optimal tax-bracket filling from day one.`
+        });
+      }
+
+      // Finding 2: 5-Year Roth Conversion Ladder & SECURE 2.0 RMD Impact
+      if (inp.enableRothLadder && res.totalRothConvertedReal > 0) {
+        insights.push({
+          tag: 'OPTIMIZED · ROTH LADDER',
+          tagColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30',
+          title: `${formatCurrency(res.totalRothConvertedReal, true)} Converted Pre-RMD`,
+          body: `Converting Pre-Tax balances up to the ${inp.rothLadderCeiling}% federal bracket before age ${res.rmdStartAge} locks in low rates, builds penalty-free 5-year seasoned basis, and trims future SECURE 2.0 RMDs.`
+        });
+      } else {
+        insights.push({
+          tag: 'ADVISORY · SECURE 2.0 RMDs',
+          tagColor: 'text-sky-300 bg-sky-500/20 border-sky-500/30',
+          title: `RMDs Begin at Age ${res.rmdStartAge} (§401(a)(9))`,
+          body: res.totalExcessRmdReinvestedReal > 0
+            ? `Forced RMDs exceed spending needs by ${formatCurrency(res.totalExcessRmdReinvestedReal, true)} (reinvested into Taxable). Enabling the 5-Year Roth Conversion Ladder can reduce forced taxable distributions.`
+            : `Your Pre-Tax drawdowns remain well-balanced ahead of age ${res.rmdStartAge}, avoiding large forced RMD tax spikes in your late 70s and 80s.`
+        });
+      }
+
+      // Finding 3: Pre-Medicare ACA MAGI Subsidy Cliff (<65)
+      if (inp.retireAge < 65 && inp.acaHealthcareAnnual > 0) {
+        if (res.acaCliffYears === 0) {
+          insights.push({
+            tag: 'PASS · ACA MAGI < 400% FPL',
+            tagColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30',
+            title: `ACA Premium Tax Credit Eligibility Preserved`,
+            body: `By drawing high-basis Taxable Brokerage and Roth principal before age 65, your projected MAGI stays below the 400% FPL cliff (${formatCurrency(TAX_PARAMS_2026[inp.filingStatus].aca400FPL)} in 2026 $), preserving ACA subsidies.`
+          });
+        } else {
+          insights.push({
+            tag: 'ALERT · ACA SUBSIDY CLIFF',
+            tagColor: 'text-amber-300 bg-amber-500/20 border-amber-500/30',
+            title: `MAGI Exceeds 400% FPL in ${res.acaCliffYears} Pre-65 Yr(s)`,
+            body: `Ordinary income from Roth conversions or capital gains pushes MAGI above ${formatCurrency(TAX_PARAMS_2026[inp.filingStatus].aca400FPL)}. Consider lowering the Roth conversion ceiling to 0%–12% until Medicare starts at 65.`
+          });
+        }
+      } else {
+        insights.push({
+          tag: 'MEDICARE · AGE 65+ TRANSITION',
+          tagColor: 'text-sky-300 bg-sky-500/20 border-sky-500/30',
+          title: `Spending Smile Drops at Medicare Transition`,
+          body: `Transitioning from Go-Go (${formatCurrency(inp.spendGoGo)}/yr) to Slow-Go (${formatCurrency(inp.spendSlowGo)}/yr) and No-Go (${formatCurrency(inp.spendNoGo)}/yr) reduces late-life portfolio strain by ~${Math.round((1 - inp.spendNoGo / Math.max(1, inp.spendGoGo)) * 100)}%.`
+        });
+      }
+
+      // Finding 4: Medicare IRMAA & Solvency Check
+      if (res.depletionAge) {
+        insights.push({
+          tag: 'CRITICAL · PLAN SOLVENCY',
+          tagColor: 'text-rose-300 bg-rose-500/20 border-rose-500/30',
+          title: `Portfolio Depletes at Age ${res.depletionAge}`,
+          body: `Current projections show a shortfall ${inp.endAge - res.depletionAge} years before age ${inp.endAge}. Delaying retirement by 2–3 years or trimming Go-Go spending by 10%–15% restores full horizon solvency.`
+        });
+      } else if (res.irmaaYears > 0) {
+        insights.push({
+          tag: 'NOTICE · MEDICARE IRMAA',
+          tagColor: 'text-amber-300 bg-amber-500/20 border-amber-500/30',
+          title: `IRMAA Surcharge Triggered in ${res.irmaaYears} Yr(s)`,
+          body: `Projected MAGI crosses ${formatCurrency(TAX_PARAMS_2026[inp.filingStatus].irmaaStartMAGI)} (2026 $) at age 65+, adding Medicare Part B/D IRMAA surcharges. Earlier Roth conversions can flatten these spikes.`
+        });
+      } else {
+        insights.push({
+          tag: 'PASS · IRMAA & SOLVENCY',
+          tagColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30',
+          title: `Zero IRMAA Cliffs & Strong Legacy Cushion`,
+          body: `Your retirement MAGI remains below Medicare IRMAA surcharge tiers throughout ages 65–${inp.endAge}, with an effective lifetime tax rate of just ${res.effectiveTaxRate.toFixed(1)}%.`
+        });
+      }
+
+      document.getElementById('cpa-insights-grid').innerHTML = insights.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-850/90 border border-slate-700/80">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider border ${item.tagColor}">${item.tag}</span>
+          </div>
+          <div class="font-bold text-white text-xs mb-1">${item.title}</div>
+          <p class="text-slate-300 text-[11px] leading-relaxed">${item.body}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CHART.JS VISUALIZATIONS (PORTFOLIO BUCKETS & SPENDING SMILE)
+    // =========================================================================
+    function renderCharts(inp, schedule) {
+      const labels = schedule.map(r => r.age);
+      const taxableData = schedule.map(r => Math.round(isRealDollars ? r.endTaxableReal : r.endTaxableNominal));
+      const preTaxData = schedule.map(r => Math.round(isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal));
+      const rothData = schedule.map(r => Math.round(isRealDollars ? r.endRothReal : r.endRothNominal));
+
+      const retireIndex = labels.indexOf(inp.retireAge);
+      const age60Index = labels.indexOf(60);
+      const rmdStartAge = getRMDStartAge(inp.currentAge);
+      const rmdIndex = labels.indexOf(rmdStartAge);
+
+      const annotations = {};
+      if (retireIndex >= 0) {
+        annotations.retireLine = {
+          type: 'line',
+          xMin: retireIndex,
+          xMax: retireIndex,
+          borderColor: '#059669',
+          borderWidth: 2,
+          borderDash: [5, 5],
+          label: {
+            display: true,
+            content: `Retire ${inp.retireAge}`,
+            position: 'start',
+            backgroundColor: '#059669',
+            color: '#fff',
+            font: { size: 10, weight: 'bold' }
+          }
+        };
+      }
+      if (age60Index >= 0 && inp.retireAge < 60) {
+        annotations.age60Line = {
+          type: 'line',
+          xMin: age60Index,
+          xMax: age60Index,
+          borderColor: '#64748b',
+          borderWidth: 1.5,
+          borderDash: [3, 3],
+          label: {
+            display: true,
+            content: '59½ Unlock',
+            position: 'center',
+            backgroundColor: '#334155',
+            color: '#fff',
+            font: { size: 10 }
+          }
+        };
+      }
+      if (rmdIndex >= 0) {
+        annotations.rmdLine = {
+          type: 'line',
+          xMin: rmdIndex,
+          xMax: rmdIndex,
+          borderColor: '#d97706',
+          borderWidth: 1.5,
+          borderDash: [3, 3],
+          label: {
+            display: true,
+            content: `RMD ${rmdStartAge}`,
+            position: 'end',
+            backgroundColor: '#b45309',
+            color: '#fff',
+            font: { size: 10 }
+          }
+        };
+      }
+
+      // 1. Portfolio Trajectory Chart
+      const ctxPortfolio = document.getElementById('portfolioChart').getContext('2d');
+      if (portfolioChartInstance) {
+        portfolioChartInstance.destroy();
+      }
+      portfolioChartInstance = new Chart(ctxPortfolio, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Taxable Brokerage',
+              data: taxableData,
+              backgroundColor: '#0ea5e9',
+              borderRadius: 2
+            },
+            {
+              label: 'Pre-Tax (401k/IRA)',
+              data: preTaxData,
+              backgroundColor: '#f59e0b',
+              borderRadius: 2
+            },
+            {
+              label: 'Roth (Tax-Free)',
+              data: rothData,
+              backgroundColor: '#10b981',
+              borderRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            annotation: { annotations },
+            tooltip: {
+              callbacks: {
+                title: items => `Age ${items[0].label} (${schedule[items[0].dataIndex].calendarYear})`,
+                label: ctx => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`,
+                footer: items => {
+                  const sum = items.reduce((acc, i) => acc + i.parsed.y, 0);
+                  return `Total Portfolio: ${formatCurrency(sum)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { maxTicksLimit: 16, font: { size: 11 } }
+            },
+            y: {
+              stacked: true,
+              border: { display: false },
+              ticks: {
+                font: { size: 11 },
+                callback: val => formatCurrency(val, true)
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Retirement Cash Flow & Spending Smile Chart (Retired Years Only)
+      const retiredRows = schedule.filter(r => r.isRetired);
+      const cfLabels = retiredRows.map(r => r.age);
+      const netDrawData = retiredRows.map(r => Math.round(isRealDollars ? r.netPortfolioDrawActualReal : r.netPortfolioDrawActualNominal));
+      const ssData = retiredRows.map(r => Math.round(isRealDollars ? r.ssReal : r.ssNominal));
+      const taxData = retiredRows.map(r => Math.round(isRealDollars ? r.estTaxReal : r.estTaxNominal));
+      const spendLineData = retiredRows.map(r => Math.round(isRealDollars ? r.spendReal : r.spendNominal));
+
+      const ctxCashFlow = document.getElementById('cashFlowChart').getContext('2d');
+      if (cashFlowChartInstance) {
+        cashFlowChartInstance.destroy();
+      }
+      cashFlowChartInstance = new Chart(ctxCashFlow, {
+        type: 'bar',
+        data: {
+          labels: cfLabels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'After-Tax Living + ACA Need',
+              data: spendLineData,
+              borderColor: '#f43f5e',
+              backgroundColor: '#f43f5e',
+              borderWidth: 2.5,
+              pointRadius: 1.5,
+              tension: 0.15,
+              order: 0
+            },
+            {
+              label: 'Net Portfolio Draw',
+              data: netDrawData,
+              backgroundColor: '#1e293b',
+              stack: 'sources',
+              order: 2
+            },
+            {
+              label: 'Social Security',
+              data: ssData,
+              backgroundColor: '#14b8a6',
+              stack: 'sources',
+              order: 2
+            },
+            {
+              label: 'Est. Federal + State Tax',
+              data: taxData,
+              backgroundColor: '#f59e0b',
+              stack: 'sources',
+              order: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const row = retiredRows[items[0].dataIndex];
+                  return `Age ${row.age} (${row.calendarYear}) · ${row.phase}`;
+                },
+                label: ctx => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { maxTicksLimit: 16, font: { size: 11 } }
+            },
+            y: {
+              stacked: true,
+              border: { display: false },
+              ticks: {
+                font: { size: 11 },
+                callback: val => formatCurrency(val, true)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER YEAR-BY-YEAR LEDGER TABLE
+    // =========================================================================
+    function renderLedger(schedule) {
+      const tbody = document.getElementById('ledger-tbody');
+      const rowsHtml = schedule.map(r => {
+        const livingSpend = isRealDollars ? r.livingSpendReal : r.livingSpendNominal;
+        const acaSpend = isRealDollars ? r.acaSpendReal : r.acaSpendNominal;
+        const ss = isRealDollars ? r.ssReal : r.ssNominal;
+        const grossDraw = isRealDollars ? r.grossWithdrawalReal : r.grossWithdrawalNominal;
+        const netContrib = isRealDollars ? r.netContributionReal : r.netContributionNominal;
+        const rmdReq = isRealDollars ? r.rmdRequiredReal : r.rmdRequiredNominal;
+        const rothConv = isRealDollars ? r.rothConversionReal : r.rothConversionNominal;
+        const tax = isRealDollars ? r.estTaxReal : r.estTaxNominal;
+        const endTaxable = isRealDollars ? r.endTaxableReal : r.endTaxableNominal;
+        const endPreTax = isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal;
+        const endRoth = isRealDollars ? r.endRothReal : r.endRothNominal;
+        const endTotal = isRealDollars ? r.endTotalReal : r.endTotalNominal;
+
+        let badgeClass = 'bg-slate-100 text-slate-700';
+        let shortPhase = 'Accum.';
+        if (r.phase.startsWith('Go-Go')) {
+          badgeClass = 'bg-emerald-100 text-emerald-800';
+          shortPhase = 'Go-Go';
+        } else if (r.phase.startsWith('Slow-Go')) {
+          badgeClass = 'bg-sky-100 text-sky-800';
+          shortPhase = 'Slow-Go';
+        } else if (r.phase.startsWith('No-Go')) {
+          badgeClass = 'bg-stone-200 text-stone-800';
+          shortPhase = 'No-Go';
+        }
+
+        const flowText = r.isRetired
+          ? `<span class="text-slate-900 font-medium">-${formatCurrency(grossDraw)}</span>`
+          : `<span class="text-emerald-700 font-medium">+${formatCurrency(netContrib)}</span>`;
+
+        const isDepleted = r.isRetired && endTotal <= 1;
+
+        return `
+          <tr class="${isDepleted ? 'bg-rose-50/70' : 'hover:bg-stone-50/90'} transition-colors">
+            <td class="py-1.5 px-1 font-medium text-slate-500 whitespace-nowrap">${r.calendarYear}</td>
+            <td class="py-1.5 px-1 font-bold text-slate-900 whitespace-nowrap">${r.age}</td>
+            <td class="py-1.5 px-1 whitespace-nowrap">
+              <span class="inline-block px-1 py-0.5 rounded text-[9px] font-semibold ${badgeClass}">${shortPhase}</span>
+            </td>
+            <td class="py-1.5 px-1 text-right font-medium text-slate-800 whitespace-nowrap">${r.isRetired ? formatCurrency(livingSpend) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-800 whitespace-nowrap">${r.isRetired && acaSpend > 0 ? formatCurrency(acaSpend) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-teal-700 whitespace-nowrap">${ss > 0 ? formatCurrency(ss) : '—'}</td>
+            <td class="py-1.5 px-1 text-right whitespace-nowrap">${flowText}</td>
+            <td class="py-1.5 px-1 text-right text-rose-700 font-medium whitespace-nowrap">${rmdReq > 0 ? formatCurrency(rmdReq) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-700 font-medium whitespace-nowrap">${rothConv > 0 ? formatCurrency(rothConv) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-amber-700 whitespace-nowrap">${tax > 0 ? formatCurrency(tax) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-sky-700 whitespace-nowrap">${formatCurrency(endTaxable)}</td>
+            <td class="py-1.5 px-1 text-right text-amber-700 whitespace-nowrap">${formatCurrency(endPreTax)}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-700 whitespace-nowrap">${formatCurrency(endRoth)}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold whitespace-nowrap ${isDepleted ? 'text-rose-600' : 'text-slate-900'}">${formatCurrency(endTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (PRESETS, TOGGLES, CSV EXPORT)
+    // =========================================================================
+    function recalculateAll() {
+      const inp = getInputs();
+      syncLabels(inp);
+      const results = runProjection(inp);
+      latestSchedule = results.schedule;
+      updateDashboard(inp, results);
+      renderCharts(inp, results.schedule);
+      renderLedger(results.schedule);
+    }
+
+    function setDollarMode(realMode) {
+      isRealDollars = realMode;
+      const btnReal = document.getElementById('btn-real');
+      const btnNominal = document.getElementById('btn-nominal');
+
+      if (isRealDollars) {
+        btnReal.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
+        btnNominal.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      } else {
+        btnNominal.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
+        btnReal.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      }
+      recalculateAll();
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+
+      Object.keys(p).forEach(field => {
+        const el = document.getElementById(field);
+        if (!el) return;
+        if (el.type === 'checkbox') {
+          el.checked = Boolean(p[field]);
+        } else {
+          el.value = p[field];
+        }
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
+      });
+      const activeBtn = document.getElementById('preset-' + key);
+      if (activeBtn) {
+        activeBtn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition';
+      }
+
+      recalculateAll();
+    }
+
+    function toggleAuditPanel() {
+      isAuditOpen = !isAuditOpen;
+      const grid = document.getElementById('cpa-insights-grid');
+      const btn = document.getElementById('toggle-audit-btn');
+      if (isAuditOpen) {
+        grid.classList.remove('hidden');
+        btn.textContent = 'Collapse Findings';
+      } else {
+        grid.classList.add('hidden');
+        btn.textContent = 'Expand Findings';
+      }
+    }
+
+    function toggleLedger() {
+      isLedgerOpen = !isLedgerOpen;
+      const container = document.getElementById('ledger-container');
+      const btn = document.getElementById('toggle-ledger-btn');
+      if (isLedgerOpen) {
+        container.classList.remove('hidden');
+        btn.textContent = 'Collapse Table';
+      } else {
+        container.classList.add('hidden');
+        btn.textContent = 'Expand Table';
+      }
+    }
+
+    function exportLedgerCSV() {
+      if (!latestSchedule.length) return;
+      const modeLabel = isRealDollars ? 'Todays_Dollars' : 'Nominal_Dollars';
+      const headers = [
+        'Year',
+        'Age',
+        'Phase',
+        `Start_Balance_${modeLabel}`,
+        `Living_Spend_${modeLabel}`,
+        `ACA_Healthcare_${modeLabel}`,
+        `Total_Net_Spending_${modeLabel}`,
+        `Social_Security_${modeLabel}`,
+        `Gross_Withdrawal_${modeLabel}`,
+        `RMD_Required_${modeLabel}`,
+        `Roth_Conversion_${modeLabel}`,
+        `Taxes_Paid_${modeLabel}`,
+        `Excess_RMD_Reinvested_${modeLabel}`,
+        `End_Taxable_${modeLabel}`,
+        `End_PreTax_${modeLabel}`,
+        `End_Roth_${modeLabel}`,
+        `Total_Ending_${modeLabel}`
+      ];
+
+      const lines = [headers.join(',')];
+      latestSchedule.forEach(r => {
+        const row = [
+          r.calendarYear,
+          r.age,
+          `"${r.phase}"`,
+          Math.round(isRealDollars ? r.startTotalReal : r.startTotalNominal),
+          Math.round(isRealDollars ? r.livingSpendReal : r.livingSpendNominal),
+          Math.round(isRealDollars ? r.acaSpendReal : r.acaSpendNominal),
+          Math.round(isRealDollars ? r.spendReal : r.spendNominal),
+          Math.round(isRealDollars ? r.ssReal : r.ssNominal),
+          Math.round(isRealDollars ? r.grossWithdrawalReal : r.grossWithdrawalNominal),
+          Math.round(isRealDollars ? r.rmdRequiredReal : r.rmdRequiredNominal),
+          Math.round(isRealDollars ? r.rothConversionReal : r.rothConversionNominal),
+          Math.round(isRealDollars ? r.estTaxReal : r.estTaxNominal),
+          Math.round(isRealDollars ? r.excessRmdReinvestedReal : r.excessRmdReinvestedNominal),
+          Math.round(isRealDollars ? r.endTaxableReal : r.endTaxableNominal),
+          Math.round(isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal),
+          Math.round(isRealDollars ? r.endRothReal : r.endRothNominal),
+          Math.round(isRealDollars ? r.endTotalReal : r.endTotalNominal)
+        ];
+        lines.push(row.join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `US_Early_Retirement_CPA_Plan_${modeLabel}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Senior CPA projection ledger exported to CSV.');
+    }
+
+    // Attach listeners to all input controls
+    window.addEventListener('DOMContentLoaded', () => {
+      const inputs = document.querySelectorAll('input[type="range"], input[type="number"], input[type="checkbox"], select');
+      inputs.forEach(input => {
+        const evtType = (input.tagName === 'SELECT' || input.type === 'checkbox') ? 'change' : 'input';
+        input.addEventListener(evtType, () => {
+          document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
+          });
+          recalculateAll();
+        });
+      });
+
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>

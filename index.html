@@ -16,6 +16,7 @@
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -49,6 +50,9 @@
       border-radius: 999px;
       background: #e2e8f0;
     }
+    html.dark input[type="range"]::-webkit-slider-runnable-track {
+      background: #334155;
+    }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -61,6 +65,10 @@
       margin-top: -6px;
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
+    html.dark input[type="range"]::-webkit-slider-thumb {
+      background: #10b981;
+      border: 2px solid #0f172a;
+    }
     input[type="range"]::-webkit-slider-thumb:hover {
       transform: scale(1.12);
       background: #059669;
@@ -70,6 +78,9 @@
       border-radius: 999px;
       background: #e2e8f0;
     }
+    html.dark input[type="range"]::-moz-range-track {
+      background: #334155;
+    }
     input[type="range"]::-moz-range-thumb {
       height: 18px;
       width: 18px;
@@ -77,6 +88,10 @@
       background: #0f172a;
       border: 2px solid #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    html.dark input[type="range"]::-moz-range-thumb {
+      background: #10b981;
+      border: 2px solid #0f172a;
     }
 
     /* Tabular numbers for financial alignment */
@@ -93,9 +108,15 @@
       background: #f1f5f9;
       border-radius: 8px;
     }
+    html.dark .custom-scrollbar::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
     .custom-scrollbar::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 8px;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
@@ -103,10 +124,10 @@
   </style>
 </head>
 
-<body class="bg-stone-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bg-stone-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900 dark:selection:text-emerald-100 transition-colors duration-200">
   <!-- Top Wealth-Management Navigation Bar -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+  <header class="bg-slate-900 dark:bg-slate-900/95 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm backdrop-blur">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-inner shrink-0">
           <!-- Shield / Compass CPA Icon -->
@@ -115,41 +136,78 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">U.S. Early Retirement & Spending Smile Planner</h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               Senior CPA Tax & RMD Engine
+            </span>
+            <span id="cache-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Saved locally
             </span>
           </div>
           <p class="text-xs text-slate-400">2026 Federal/State tax gross-ups, SECURE 2.0 RMDs, 5-Yr Roth Conversion Ladder & ACA/IRMAA cliff alerts</p>
         </div>
       </div>
 
-      <!-- Presets & Currency Basis Toggle -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- Presets, Storage/JSON Controls, Currency Basis & Dark Mode Toggle -->
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Preset Pills -->
         <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
-          <span class="px-2 text-slate-400 hidden lg:inline font-medium">Presets:</span>
-          <button type="button" onclick="applyPreset('aggressive')" id="preset-aggressive" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
-            Aggressive FIRE 45
+          <span class="px-2 text-slate-400 hidden 2xl:inline font-medium">Presets:</span>
+          <button type="button" onclick="applyPreset('aggressive')" id="preset-aggressive" class="preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+            Aggressive 45
           </button>
-          <button type="button" onclick="applyPreset('balanced')" id="preset-balanced" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition">
+          <button type="button" onclick="applyPreset('balanced')" id="preset-balanced" class="preset-btn px-2 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition">
             Balanced 52
           </button>
-          <button type="button" onclick="applyPreset('fat')" id="preset-fat" class="preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <button type="button" onclick="applyPreset('fat')" id="preset-fat" class="preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
             Fat FIRE 55
           </button>
         </div>
 
+        <!-- JSON Export / Import & Cache Reset -->
+        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs gap-0.5">
+          <button type="button" onclick="exportScenarioJSON()" title="Download current plan parameters as a JSON file" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <button type="button" onclick="triggerImportJSON()" title="Load a previously exported JSON plan file" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Import JSON</span>
+          </button>
+          <button type="button" onclick="resetDefaults()" title="Clear browser cache and restore Balanced 52 defaults" class="px-2 py-1.5 rounded-lg font-medium text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition">
+            Reset
+          </button>
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
+        </div>
+
         <!-- Today's Dollars vs Nominal Dollars Toggle -->
         <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
-          <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition">
+          <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition">
             Today's $ (Real)
           </button>
-          <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
+          <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
             Future $ (Nominal)
           </button>
         </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" title="Switch Light / Dark Mode"
+          class="p-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-slate-200 hover:text-white transition flex items-center justify-center">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -162,13 +220,13 @@
       <aside class="lg:col-span-4 space-y-5">
 
         <!-- Card 1: Retirement Timeline -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-slate-900"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-slate-900 dark:bg-emerald-400"></span>
               1. Retirement Timeline
             </h2>
-            <span id="years-to-retire-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            <span id="years-to-retire-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
               14 yrs to retire
             </span>
           </div>
@@ -177,8 +235,8 @@
             <!-- Current Age -->
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="currentAge" class="text-slate-600">Current Age</label>
-                <span class="font-bold text-slate-900 tabular-nums"><span id="val-currentAge">38</span> yrs</span>
+                <label for="currentAge" class="text-slate-600 dark:text-slate-400">Current Age</label>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-currentAge">38</span> yrs</span>
               </div>
               <input type="range" id="currentAge" min="22" max="70" value="38" class="w-full" />
             </div>
@@ -186,8 +244,8 @@
             <!-- Target Retirement Age -->
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="retireAge" class="text-slate-600">Target Early Retirement Age</label>
-                <span class="font-bold text-emerald-700 tabular-nums"><span id="val-retireAge">52</span> yrs</span>
+                <label for="retireAge" class="text-slate-600 dark:text-slate-400">Target Early Retirement Age</label>
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums"><span id="val-retireAge">52</span> yrs</span>
               </div>
               <input type="range" id="retireAge" min="30" max="75" value="52" class="w-full" />
             </div>
@@ -195,8 +253,8 @@
             <!-- Plan End / Life Expectancy Age -->
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="endAge" class="text-slate-600">Plan Horizon / Life Expectancy</label>
-                <span class="font-bold text-slate-900 tabular-nums"><span id="val-endAge">92</span> yrs</span>
+                <label for="endAge" class="text-slate-600 dark:text-slate-400">Plan Horizon / Life Expectancy</label>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-endAge">92</span> yrs</span>
               </div>
               <input type="range" id="endAge" min="75" max="105" value="92" class="w-full" />
             </div>
@@ -204,35 +262,35 @@
         </section>
 
         <!-- Card 2: Current Assets by Tax Bucket -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
           <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
               2. Assets by Tax Bucket
             </h2>
-            <span id="total-current-assets" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full tabular-nums">
+            <span id="total-current-assets" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-transparent dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full tabular-nums">
               $950,000
             </span>
           </div>
-          <p class="text-xs text-slate-500 mb-4">CPA sequencing prioritizes penalty-free buckets before age 59½.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">CPA sequencing prioritizes penalty-free buckets before age 59½.</p>
 
           <div class="space-y-3.5">
             <!-- Taxable Brokerage -->
             <div>
               <div class="flex justify-between items-center text-xs mb-1">
-                <label for="taxableBalance" class="font-medium text-slate-700">Taxable Brokerage & Cash</label>
-                <span class="text-[11px] font-medium text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">Bridge / LTCG</span>
+                <label for="taxableBalance" class="font-medium text-slate-700 dark:text-slate-300">Taxable Brokerage & Cash</label>
+                <span class="text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/70 px-1.5 py-0.5 rounded">Bridge / LTCG</span>
               </div>
               <div class="relative">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
                 <input type="number" id="taxableBalance" value="350000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
               </div>
               <!-- Taxable Cost Basis % Slider -->
               <div class="mt-2">
-                <div class="flex justify-between text-[11px] font-medium text-slate-500 mb-0.5">
+                <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">
                   <label for="taxableBasisPct" title="Portion of your taxable brokerage that is original principal (tax-free return of basis)">Taxable Principal Basis %</label>
-                  <span class="font-semibold text-sky-700 tabular-nums"><span id="val-taxableBasisPct">65</span>% basis / <span id="val-taxableGainPct">35</span>% gain</span>
+                  <span class="font-semibold text-sky-700 dark:text-sky-400 tabular-nums"><span id="val-taxableBasisPct">65</span>% basis / <span id="val-taxableGainPct">35</span>% gain</span>
                 </div>
                 <input type="range" id="taxableBasisPct" min="10" max="100" step="5" value="65" class="w-full" />
               </div>
@@ -241,51 +299,51 @@
             <!-- Pre-Tax 401k / IRA -->
             <div>
               <div class="flex justify-between items-center text-xs mb-1">
-                <label for="preTaxBalance" class="font-medium text-slate-700">Pre-Tax (401k / Trad IRA)</label>
-                <span class="text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">59½ / 72(t) / Ladder</span>
+                <label for="preTaxBalance" class="font-medium text-slate-700 dark:text-slate-300">Pre-Tax (401k / Trad IRA)</label>
+                <span class="text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-1.5 py-0.5 rounded">59½ / 72(t) / Ladder</span>
               </div>
               <div class="relative">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
                 <input type="number" id="preTaxBalance" value="450000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
               </div>
             </div>
 
             <!-- Roth Accounts -->
             <div>
               <div class="flex justify-between items-center text-xs mb-1">
-                <label for="rothBalance" class="font-medium text-slate-700">Roth (Roth IRA / Roth 401k)</label>
-                <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Tax-Free / Basis Free</span>
+                <label for="rothBalance" class="font-medium text-slate-700 dark:text-slate-300">Roth (Roth IRA / Roth 401k)</label>
+                <span class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded">Tax-Free / Basis Free</span>
               </div>
               <div class="relative">
                 <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
                 <input type="number" id="rothBalance" value="150000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
               </div>
             </div>
           </div>
 
           <!-- Annual Pre-Retirement Contributions -->
-          <div class="mt-4 pt-4 border-t border-stone-200">
+          <div class="mt-4 pt-4 border-t border-stone-200 dark:border-slate-800">
             <div class="flex items-center justify-between mb-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Annual Savings (Until Retirement)</span>
-              <span id="total-annual-savings" class="text-xs font-semibold text-slate-600 tabular-nums">$60,500/yr</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual Savings (Until Retirement)</span>
+              <span id="total-annual-savings" class="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">$60,500/yr</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="taxableContrib" class="block text-[11px] font-medium text-slate-600 mb-1">Taxable Brokerage</label>
+                <label for="taxableContrib" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Taxable Brokerage</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
                   <input type="number" id="taxableContrib" value="30000" step="2500" min="0"
-                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
                 </div>
               </div>
               <div>
-                <label for="retirementContrib" class="block text-[11px] font-medium text-slate-600 mb-1">401k / IRA + Roth</label>
+                <label for="retirementContrib" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">401k / IRA + Roth</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
                   <input type="number" id="retirementContrib" value="30500" step="2500" min="0"
-                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white tabular-nums" />
+                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
                 </div>
               </div>
             </div>
@@ -293,71 +351,71 @@
         </section>
 
         <!-- Card 3: Age-Adjusted Spending Phases ("Spending Smile") -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
           <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400"></span>
               3. Variable Spending Phases
             </h2>
-            <span class="text-[11px] font-medium text-slate-500 bg-stone-100 px-2 py-0.5 rounded">Today's $</span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 px-2 py-0.5 rounded">Today's $</span>
           </div>
-          <p class="text-xs text-slate-500 mb-4">Models peak active years stepping down as discretionary travel slows & Medicare starts at 65.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Models peak active years stepping down as discretionary travel slows & Medicare starts at 65.</p>
 
           <div class="space-y-3.5">
             <!-- Phase 1: Go-Go -->
-            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+            <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
               <div class="flex justify-between items-center mb-1">
-                <label for="spendGoGo" class="text-xs font-bold text-emerald-950">Phase 1: Peak "Go-Go" Years</label>
-                <span id="label-gogo-ages" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Ages 52–64</span>
+                <label for="spendGoGo" class="text-xs font-bold text-emerald-950 dark:text-emerald-200">Phase 1: Peak "Go-Go" Years</label>
+                <span id="label-gogo-ages" class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full">Ages 52–64</span>
               </div>
-              <p class="text-[11px] text-emerald-800/80 mb-2">Core living + active travel (before pre-Medicare ACA premium below)</p>
+              <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/75 mb-2">Core living + active travel (before pre-Medicare ACA premium below)</p>
               <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-emerald-700 text-sm font-medium">$</span>
+                <span class="absolute inset-y-0 left-3 flex items-center text-emerald-700 dark:text-emerald-400 text-sm font-medium">$</span>
                 <input type="number" id="spendGoGo" value="85000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-emerald-300 dark:border-emerald-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
                 <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
               </div>
               <!-- Pre-Medicare ACA Healthcare Premium Bridge -->
-              <div class="mt-2.5 pt-2 border-t border-emerald-200/70">
+              <div class="mt-2.5 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/50">
                 <div class="flex justify-between items-center text-[11px] mb-1">
-                  <label for="acaHealthcareAnnual" class="font-semibold text-emerald-900" title="Annual out-of-pocket ACA Marketplace premiums active from Retirement Age until Medicare at Age 65">Pre-Medicare Healthcare (Age &lt;65)</label>
-                  <span class="text-[10px] text-emerald-700 font-medium">Stops at 65</span>
+                  <label for="acaHealthcareAnnual" class="font-semibold text-emerald-900 dark:text-emerald-200" title="Annual out-of-pocket ACA Marketplace premiums active from Retirement Age until Medicare at Age 65">Pre-Medicare Healthcare (Age &lt;65)</label>
+                  <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Stops at 65</span>
                 </div>
                 <div class="relative">
-                  <span class="absolute inset-y-0 left-2.5 flex items-center text-emerald-700 text-xs">$</span>
+                  <span class="absolute inset-y-0 left-2.5 flex items-center text-emerald-700 dark:text-emerald-400 text-xs">$</span>
                   <input type="number" id="acaHealthcareAnnual" value="12000" step="1000" min="0"
-                    class="w-full pl-6 pr-10 py-1 text-xs font-semibold text-slate-900 bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+                    class="w-full pl-6 pr-10 py-1 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-emerald-300 dark:border-emerald-700/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
                   <span class="absolute inset-y-0 right-2.5 flex items-center text-[10px] text-slate-400">/yr</span>
                 </div>
               </div>
             </div>
 
             <!-- Phase 2: Slow-Go -->
-            <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200/70">
+            <div class="p-3 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50">
               <div class="flex justify-between items-center mb-1">
-                <label for="spendSlowGo" class="text-xs font-bold text-sky-950">Phase 2: Mid "Slow-Go" Years</label>
-                <span id="label-slowgo-ages" class="text-[11px] font-semibold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">Ages 65–79</span>
+                <label for="spendSlowGo" class="text-xs font-bold text-sky-950 dark:text-sky-200">Phase 2: Mid "Slow-Go" Years</label>
+                <span id="label-slowgo-ages" class="text-[11px] font-semibold text-sky-800 dark:text-sky-300 bg-sky-100 dark:bg-sky-900/60 px-2 py-0.5 rounded-full">Ages 65–79</span>
               </div>
-              <p class="text-[11px] text-sky-800/80 mb-2">Medicare begins at 65; travel & discretionary spending moderate</p>
+              <p class="text-[11px] text-sky-800/80 dark:text-sky-300/75 mb-2">Medicare begins at 65; travel & discretionary spending moderate</p>
               <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-sky-700 text-sm font-medium">$</span>
+                <span class="absolute inset-y-0 left-3 flex items-center text-sky-700 dark:text-sky-400 text-sm font-medium">$</span>
                 <input type="number" id="spendSlowGo" value="75000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-sky-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 tabular-nums" />
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-sky-300 dark:border-sky-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 tabular-nums" />
                 <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
               </div>
             </div>
 
             <!-- Phase 3: No-Go -->
-            <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-850/80 border border-stone-200 dark:border-slate-700/80">
               <div class="flex justify-between items-center mb-1">
-                <label for="spendNoGo" class="text-xs font-bold text-slate-800">Phase 3: Late "No-Go" Years</label>
-                <span id="label-nogo-ages" class="text-[11px] font-semibold text-slate-700 bg-stone-200/80 px-2 py-0.5 rounded-full">Ages 80–92</span>
+                <label for="spendNoGo" class="text-xs font-bold text-slate-800 dark:text-slate-200">Phase 3: Late "No-Go" Years</label>
+                <span id="label-nogo-ages" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-stone-200/80 dark:bg-slate-700 px-2 py-0.5 rounded-full">Ages 80–92</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">Quiet lifestyle with core living & routine care buffer</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Quiet lifestyle with core living & routine care buffer</p>
               <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-slate-500 text-sm font-medium">$</span>
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-500 dark:text-slate-400 text-sm font-medium">$</span>
                 <input type="number" id="spendNoGo" value="60000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-600 tabular-nums" />
+                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-600 tabular-nums" />
                 <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
               </div>
             </div>
@@ -365,72 +423,72 @@
         </section>
 
         <!-- Card 4: Social Security, Returns & Tax Assumptions -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 p-5">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2 mb-4">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             4. Social Security & CPA Tax Strategy
           </h2>
 
           <div class="space-y-4">
             <!-- Filing Status & State Income Tax -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-stone-50 border border-stone-200/90">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-stone-50 dark:bg-slate-850/80 border border-stone-200/90 dark:border-slate-700/80">
               <div>
-                <label for="filingStatus" class="block text-[11px] font-semibold text-slate-600 mb-1">2026 Tax Filing Status</label>
-                <select id="filingStatus" class="w-full py-1.5 px-2.5 text-xs font-semibold text-slate-900 bg-white border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label for="filingStatus" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">2026 Tax Filing Status</label>
+                <select id="filingStatus" class="w-full py-1.5 px-2.5 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-800 border border-stone-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="mfj" selected>Married Filing Jointly</option>
                   <option value="single">Single Filer</option>
                 </select>
               </div>
               <div>
                 <div class="flex justify-between text-[11px] font-semibold mb-1">
-                  <label for="stateTaxRate" class="text-slate-600">State Income Tax</label>
-                  <span class="font-bold text-slate-900 tabular-nums"><span id="val-stateTaxRate">0.0</span>%</span>
+                  <label for="stateTaxRate" class="text-slate-600 dark:text-slate-300">State Income Tax</label>
+                  <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-stateTaxRate">0.0</span>%</span>
                 </div>
                 <input type="range" id="stateTaxRate" min="0" max="13.0" step="0.5" value="0.0" class="w-full mt-2" />
               </div>
             </div>
 
             <!-- Social Security Monthly Benefit at FRA (67) & Claiming Age -->
-            <div class="p-3 rounded-xl bg-teal-50/50 border border-teal-200/70">
+            <div class="p-3 rounded-xl bg-teal-50/50 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="ssMonthlyFRA" class="block text-[11px] font-semibold text-teal-950 mb-1">Est. Monthly SS at FRA (67)</label>
+                  <label for="ssMonthlyFRA" class="block text-[11px] font-semibold text-teal-950 dark:text-teal-200 mb-1">Est. Monthly SS at FRA (67)</label>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-2.5 flex items-center text-teal-700 text-xs">$</span>
+                    <span class="absolute inset-y-0 left-2.5 flex items-center text-teal-700 dark:text-teal-400 text-xs">$</span>
                     <input type="number" id="ssMonthlyFRA" value="2400" step="100" min="0"
-                      class="w-full pl-6 pr-8 py-1.5 text-xs font-bold text-slate-900 bg-white border border-teal-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 tabular-nums" />
+                      class="w-full pl-6 pr-8 py-1.5 text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-teal-300 dark:border-teal-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 tabular-nums" />
                     <span class="absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">/mo</span>
                   </div>
                 </div>
                 <div>
                   <div class="flex justify-between text-[11px] font-semibold mb-1">
-                    <label for="ssAge" class="text-teal-950">SS Claim Age</label>
-                    <span class="font-bold text-teal-800 tabular-nums"><span id="val-ssAge">67</span> (<span id="val-ssAdjFactor">100%</span>)</span>
+                    <label for="ssAge" class="text-teal-950 dark:text-teal-200">SS Claim Age</label>
+                    <span class="font-bold text-teal-800 dark:text-teal-300 tabular-nums"><span id="val-ssAge">67</span> (<span id="val-ssAdjFactor">100%</span>)</span>
                   </div>
                   <input type="range" id="ssAge" min="62" max="70" value="67" class="w-full mt-2" />
                 </div>
               </div>
-              <div class="mt-2 flex items-center justify-between text-[11px] text-teal-900/80">
+              <div class="mt-2 flex items-center justify-between text-[11px] text-teal-900/80 dark:text-teal-300/80">
                 <span>Adjusted Annual Benefit (Today's $):</span>
-                <span id="val-ssAdjustedAnnual" class="font-bold text-teal-900 tabular-nums">$28,800/yr</span>
+                <span id="val-ssAdjustedAnnual" class="font-bold text-teal-900 dark:text-teal-200 tabular-nums">$28,800/yr</span>
               </div>
             </div>
 
             <!-- Interactive 5-Year Roth Conversion Ladder Optimizer -->
-            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <label for="enableRothLadder" class="text-xs font-bold text-amber-950 flex items-center gap-1.5 cursor-pointer">
+                  <label for="enableRothLadder" class="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5 cursor-pointer">
                     <input type="checkbox" id="enableRothLadder" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-amber-400" />
                     5-Yr Roth Conversion Ladder
                   </label>
-                  <p class="text-[11px] text-amber-900/80 mt-0.5">Converts Pre-Tax to Roth in low-income years pre-RMD; seasons in 5 yrs for penalty-free access.</p>
+                  <p class="text-[11px] text-amber-900/80 dark:text-amber-300/75 mt-0.5">Converts Pre-Tax to Roth in low-income years pre-RMD; seasons in 5 yrs for penalty-free access.</p>
                 </div>
               </div>
-              <div id="roth-ladder-controls" class="mt-2.5 pt-2 border-t border-amber-200/80">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-amber-950 mb-1">
+              <div id="roth-ladder-controls" class="mt-2.5 pt-2 border-t border-amber-200/80 dark:border-amber-800/50">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-amber-950 dark:text-amber-200 mb-1">
                   <label for="rothLadderCeiling">Fill Federal Bracket Up To:</label>
-                  <select id="rothLadderCeiling" class="py-1 px-2 text-xs font-bold text-amber-950 bg-white border border-amber-300 rounded-lg focus:outline-none">
+                  <select id="rothLadderCeiling" class="py-1 px-2 text-xs font-bold text-amber-950 dark:text-white bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700/70 rounded-lg focus:outline-none">
                     <option value="0">0% (Standard Deduction Only)</option>
                     <option value="12" selected>12% Bracket Ceiling</option>
                     <option value="22">22% Bracket Ceiling</option>
@@ -442,8 +500,8 @@
             <!-- Nominal Return -->
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="nominalReturn" class="text-slate-600">Expected Nominal Portfolio Return</label>
-                <span class="font-bold text-slate-900 tabular-nums"><span id="val-nominalReturn">7.5</span>%</span>
+                <label for="nominalReturn" class="text-slate-600 dark:text-slate-400">Expected Nominal Portfolio Return</label>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-nominalReturn">7.5</span>%</span>
               </div>
               <input type="range" id="nominalReturn" min="3.0" max="11.0" step="0.1" value="7.5" class="w-full" />
             </div>
@@ -451,8 +509,8 @@
             <!-- Inflation Rate -->
             <div>
               <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="inflationRate" class="text-slate-600">Long-Term U.S. Inflation Rate</label>
-                <span class="font-bold text-slate-900 tabular-nums"><span id="val-inflationRate">2.5</span>%</span>
+                <label for="inflationRate" class="text-slate-600 dark:text-slate-400">Long-Term U.S. Inflation Rate</label>
+                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-inflationRate">2.5</span>%</span>
               </div>
               <input type="range" id="inflationRate" min="1.0" max="6.0" step="0.1" value="2.5" class="w-full" />
             </div>
@@ -466,98 +524,93 @@
         <!-- Top 4 KPI Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <!-- KPI 1: Nest Egg at Retirement -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nest Egg at Age <span class="kpi-retire-age">52</span></span>
-              <div id="kpi-retire-nestegg" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">$2,485,000</div>
+              <div id="kpi-retire-nestegg" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">$2,485,000</div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
-              <span class="text-slate-500">Initial WR (Go-Go):</span>
-              <span id="kpi-initial-wr" class="font-bold text-emerald-700 tabular-nums">3.82%</span>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Initial WR (Go-Go):</span>
+              <span id="kpi-initial-wr" class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">3.82%</span>
             </div>
           </div>
 
           <!-- KPI 2: Ending Portfolio at Horizon -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Balance at Age <span class="kpi-end-age">92</span></span>
-                <span id="kpi-plan-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                <span id="kpi-plan-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
                   100% Funded
                 </span>
               </div>
-              <div id="kpi-end-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">$4,120,000</div>
+              <div id="kpi-end-balance" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">$4,120,000</div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
-              <span class="text-slate-500">Real Return (Net Inf):</span>
-              <span id="kpi-real-return" class="font-bold text-slate-700 tabular-nums">+4.88% / yr</span>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Real Return (Net Inf):</span>
+              <span id="kpi-real-return" class="font-bold text-slate-700 dark:text-slate-300 tabular-nums">+4.88% / yr</span>
             </div>
           </div>
 
           <!-- KPI 3: Age 59.5 Bridge & RMD Age -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Age 59½ Bridge</span>
-                <span id="kpi-bridge-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                <span id="kpi-bridge-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
                   Bridge Covered
                 </span>
               </div>
-              <div id="kpi-bridge-metric" class="text-lg font-bold text-slate-900 mt-1.5 tabular-nums">$1,085,000 <span class="text-xs font-normal text-slate-500">liquid</span></div>
+              <div id="kpi-bridge-metric" class="text-lg font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">$1,085,000 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">liquid</span></div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
-              <span class="text-slate-500">SECURE 2.0 RMD Start:</span>
-              <span id="kpi-rmd-age" class="font-bold text-amber-700 tabular-nums">Age 75</span>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">SECURE 2.0 RMD Start:</span>
+              <span id="kpi-rmd-age" class="font-bold text-amber-700 dark:text-amber-400 tabular-nums">Age 75</span>
             </div>
           </div>
 
           <!-- KPI 4: Lifetime Effective Tax Rate & Tax Drag -->
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/90 flex flex-col justify-between">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Effective Tax Rate</span>
-                <span id="kpi-roth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                <span id="kpi-roth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
                   Ladder Active
                 </span>
               </div>
-              <div id="kpi-effective-tax" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">6.4%</div>
+              <div id="kpi-effective-tax" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">6.4%</div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-xs">
-              <span class="text-slate-500">Avg Annual Tax Drag:</span>
-              <span id="kpi-annual-tax-drag" class="font-bold text-amber-700 tabular-nums">$5,240/yr</span>
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Avg Annual Tax Drag:</span>
+              <span id="kpi-annual-tax-drag" class="font-bold text-amber-700 dark:text-amber-400 tabular-nums">$5,240/yr</span>
             </div>
           </div>
         </div>
 
         <!-- Senior CPA Review & Tax Audit Findings Panel (Collapsible) -->
-        <section class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <section class="bg-slate-900 dark:bg-slate-900/95 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
             <div class="flex items-center gap-2">
-              <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <div>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-300">Senior CPA Review & Tax Audit Findings</h2>
-                <p class="text-[11px] text-slate-400">Automated compliance & tax-efficiency diagnostics across IRC §72(t), §401(a)(9) RMDs, ACA MAGI & IRMAA</p>
-              </div>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Senior CPA Review & Tax Audit Findings</h2>
             </div>
-            <button type="button" id="toggle-audit-btn" onclick="toggleAuditPanel()" class="px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition">
+            <button type="button" id="toggle-audit-btn" onclick="toggleAuditPanel()" class="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-850 hover:bg-slate-800 rounded-lg border border-slate-700 transition">
               Collapse Findings
             </button>
           </div>
-          <div id="cpa-insights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs leading-relaxed">
-            <!-- Populated dynamically via JS -->
+          <div id="cpa-insights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <!-- Populated dynamically by JS -->
           </div>
         </section>
 
         <!-- Chart 1: Portfolio Trajectory by Tax Bucket -->
-        <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/90">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-stone-200/90 dark:border-slate-800 transition-colors">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Portfolio Trajectory by Tax Bucket</h3>
-              <p class="text-xs text-slate-500">Taxable Brokerage vs. Pre-Tax (401k/IRA) vs. Roth across retirement milestones</p>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Portfolio Trajectory by Tax Bucket</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Taxable Brokerage vs. Pre-Tax (401k/IRA) vs. Roth across retirement milestones</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> Taxable</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Pre-Tax</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Roth</span>
@@ -569,14 +622,14 @@
         </section>
 
         <!-- Chart 2: Variable Spending Smile & Funding Sources -->
-        <section class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/90">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-stone-200/90 dark:border-slate-800 transition-colors">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Retirement Spending Smile & Cash Flow Sources</h3>
-              <p class="text-xs text-slate-500">Age-adjusted spending (Go-Go → Slow-Go → No-Go) funded by Portfolio Withdrawals & Social Security</p>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Retirement Spending Smile & Cash Flow Sources</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Age-adjusted spending (Go-Go → Slow-Go → No-Go) funded by Portfolio Withdrawals & Social Security</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-800 inline-block"></span> Portfolio Draw (Net)</span>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-800 dark:bg-slate-400 inline-block"></span> Portfolio Draw (Net)</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-500 inline-block"></span> Social Security</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Tax Paid</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> After-Tax Living Need</span>
@@ -588,27 +641,27 @@
         </section>
 
         <!-- Year-by-Year CPA Projection Ledger (Collapsible) -->
-        <section class="bg-white rounded-2xl shadow-sm border border-stone-200/90 overflow-hidden">
-          <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 overflow-hidden transition-colors">
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200 dark:border-slate-800">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Year-by-Year CPA Tax & Distribution Ledger</h3>
-              <p class="text-xs text-slate-500">Includes gross-ups, IRC §401(a)(9) RMDs, Roth conversions & effective tax (<span id="ledger-dollar-label">Today's Dollars</span>)</p>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Year-by-Year CPA Tax & Distribution Ledger</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Includes gross-ups, IRC §401(a)(9) RMDs, Roth conversions & effective tax (<span id="ledger-dollar-label">Today's Dollars</span>)</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition flex items-center gap-1.5">
+              <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 rounded-xl transition flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 Export CSV
               </button>
-              <button type="button" id="toggle-ledger-btn" onclick="toggleLedger()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition">
+              <button type="button" id="toggle-ledger-btn" onclick="toggleLedger()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 rounded-xl transition">
                 Collapse Table
               </button>
             </div>
           </div>
           <div id="ledger-container" class="w-full overflow-x-auto max-h-[480px] custom-scrollbar">
             <table id="ledger-table" class="w-full text-left border-collapse text-[10px] leading-tight tabular-nums">
-              <thead class="bg-stone-50 text-slate-600 font-semibold sticky top-0 z-10 border-b border-stone-200">
+              <thead class="bg-stone-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-semibold sticky top-0 z-10 border-b border-stone-200 dark:border-slate-800">
                 <tr>
                   <th class="py-1.5 px-1 whitespace-nowrap">Year</th>
                   <th class="py-1.5 px-1 whitespace-nowrap">Age</th>
@@ -626,7 +679,7 @@
                   <th class="py-1.5 px-1.5 text-right whitespace-nowrap">Total</th>
                 </tr>
               </thead>
-              <tbody id="ledger-tbody" class="divide-y divide-stone-100 text-slate-700">
+              <tbody id="ledger-tbody" class="divide-y divide-stone-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
                 <!-- Populated dynamically -->
               </tbody>
             </table>
@@ -634,24 +687,37 @@
         </section>
 
         <!-- Disclaimer Footer -->
-        <footer class="text-[11px] text-slate-400 leading-relaxed px-1 pb-6">
+        <footer class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed px-1 pb-6">
           <strong>Senior CPA Technical Methodology:</strong> Models 2026 inflation-indexed U.S. federal progressive ordinary income brackets, standard deductions ($16,100 Single / $32,200 MFJ in 2026 base dollars), 0%/15%/20% LTCG stacking, IRS provisional income Social Security taxability (up to 85%), SECURE 2.0 RMD starting age (73 for birth years 1951–1959; 75 for birth years 1960+ based on 2026 reference year) with IRS Uniform Lifetime Table divisors, and 5-year Roth conversion ladder seasoning. For educational planning; consult a licensed CPA for personalized tax return projections.
         </footer>
       </div>
     </div>
   </main>
 
-  <!-- Toast Notification for CSV Export -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700">
+  <!-- Toast Notification for CSV / JSON Export & Cache Events -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700">
     CSV schedule downloaded.
   </div>
 
   <script>
     // =========================================================================
-    // STATE & GLOBAL VARIABLES
+    // STATE, PERSISTENCE KEYS & GLOBAL VARIABLES
     // =========================================================================
     const CURRENT_CALENDAR_YEAR = 2026;
+    const STORAGE_KEY = 'us_early_retirement_cpa_plan_v1';
+    const PLAN_FIELD_IDS = [
+      'currentAge', 'retireAge', 'endAge',
+      'taxableBalance', 'taxableBasisPct', 'preTaxBalance', 'rothBalance',
+      'taxableContrib', 'retirementContrib',
+      'spendGoGo', 'acaHealthcareAnnual', 'spendSlowGo', 'spendNoGo',
+      'filingStatus', 'stateTaxRate', 'ssMonthlyFRA', 'ssAge',
+      'enableRothLadder', 'rothLadderCeiling',
+      'nominalReturn', 'inflationRate'
+    ];
+
     let isRealDollars = true; // true = Today's Dollars (Inflation-Adjusted), false = Future Nominal Dollars
+    let isDarkMode = false;
+    let activePresetKey = 'balanced';
     let portfolioChartInstance = null;
     let cashFlowChartInstance = null;
     let latestSchedule = [];
@@ -1638,6 +1704,9 @@
       }
 
       // 1. Portfolio Trajectory Chart
+      const gridColor = isDarkMode ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
+      const tickColor = isDarkMode ? '#94a3b8' : '#475569';
+
       const ctxPortfolio = document.getElementById('portfolioChart').getContext('2d');
       if (portfolioChartInstance) {
         portfolioChartInstance.destroy();
@@ -1675,6 +1744,9 @@
             legend: { display: false },
             annotation: { annotations },
             tooltip: {
+              backgroundColor: isDarkMode ? '#0f172a' : 'rgba(15, 23, 42, 0.94)',
+              borderColor: isDarkMode ? '#334155' : 'transparent',
+              borderWidth: isDarkMode ? 1 : 0,
               callbacks: {
                 title: items => `Age ${items[0].label} (${schedule[items[0].dataIndex].calendarYear})`,
                 label: ctx => ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`,
@@ -1689,12 +1761,14 @@
             x: {
               stacked: true,
               grid: { display: false },
-              ticks: { maxTicksLimit: 16, font: { size: 11 } }
+              ticks: { color: tickColor, maxTicksLimit: 16, font: { size: 11 } }
             },
             y: {
               stacked: true,
+              grid: { color: gridColor },
               border: { display: false },
               ticks: {
+                color: tickColor,
                 font: { size: 11 },
                 callback: val => formatCurrency(val, true)
               }
@@ -1734,7 +1808,7 @@
             {
               label: 'Net Portfolio Draw',
               data: netDrawData,
-              backgroundColor: '#1e293b',
+              backgroundColor: isDarkMode ? '#94a3b8' : '#1e293b',
               stack: 'sources',
               order: 2
             },
@@ -1761,6 +1835,9 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              backgroundColor: isDarkMode ? '#0f172a' : 'rgba(15, 23, 42, 0.94)',
+              borderColor: isDarkMode ? '#334155' : 'transparent',
+              borderWidth: isDarkMode ? 1 : 0,
               callbacks: {
                 title: items => {
                   const row = retiredRows[items[0].dataIndex];
@@ -1774,12 +1851,14 @@
             x: {
               stacked: true,
               grid: { display: false },
-              ticks: { maxTicksLimit: 16, font: { size: 11 } }
+              ticks: { color: tickColor, maxTicksLimit: 16, font: { size: 11 } }
             },
             y: {
               stacked: true,
+              grid: { color: gridColor },
               border: { display: false },
               ticks: {
+                color: tickColor,
                 font: { size: 11 },
                 callback: val => formatCurrency(val, true)
               }
@@ -1808,48 +1887,228 @@
         const endRoth = isRealDollars ? r.endRothReal : r.endRothNominal;
         const endTotal = isRealDollars ? r.endTotalReal : r.endTotalNominal;
 
-        let badgeClass = 'bg-slate-100 text-slate-700';
+        let badgeClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
         let shortPhase = 'Accum.';
         if (r.phase.startsWith('Go-Go')) {
-          badgeClass = 'bg-emerald-100 text-emerald-800';
+          badgeClass = 'bg-emerald-100 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-300';
           shortPhase = 'Go-Go';
         } else if (r.phase.startsWith('Slow-Go')) {
-          badgeClass = 'bg-sky-100 text-sky-800';
+          badgeClass = 'bg-sky-100 dark:bg-sky-950/90 text-sky-800 dark:text-sky-300';
           shortPhase = 'Slow-Go';
         } else if (r.phase.startsWith('No-Go')) {
-          badgeClass = 'bg-stone-200 text-stone-800';
+          badgeClass = 'bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-slate-200';
           shortPhase = 'No-Go';
         }
 
         const flowText = r.isRetired
-          ? `<span class="text-slate-900 font-medium">-${formatCurrency(grossDraw)}</span>`
-          : `<span class="text-emerald-700 font-medium">+${formatCurrency(netContrib)}</span>`;
+          ? `<span class="text-slate-900 dark:text-slate-100 font-medium">-${formatCurrency(grossDraw)}</span>`
+          : `<span class="text-emerald-700 dark:text-emerald-400 font-medium">+${formatCurrency(netContrib)}</span>`;
 
         const isDepleted = r.isRetired && endTotal <= 1;
 
         return `
-          <tr class="${isDepleted ? 'bg-rose-50/70' : 'hover:bg-stone-50/90'} transition-colors">
-            <td class="py-1.5 px-1 font-medium text-slate-500 whitespace-nowrap">${r.calendarYear}</td>
-            <td class="py-1.5 px-1 font-bold text-slate-900 whitespace-nowrap">${r.age}</td>
+          <tr class="${isDepleted ? 'bg-rose-50/70 dark:bg-rose-950/30' : 'hover:bg-stone-50/90 dark:hover:bg-slate-850/90'} transition-colors">
+            <td class="py-1.5 px-1 font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">${r.calendarYear}</td>
+            <td class="py-1.5 px-1 font-bold text-slate-900 dark:text-white whitespace-nowrap">${r.age}</td>
             <td class="py-1.5 px-1 whitespace-nowrap">
               <span class="inline-block px-1 py-0.5 rounded text-[9px] font-semibold ${badgeClass}">${shortPhase}</span>
             </td>
-            <td class="py-1.5 px-1 text-right font-medium text-slate-800 whitespace-nowrap">${r.isRetired ? formatCurrency(livingSpend) : '—'}</td>
-            <td class="py-1.5 px-1 text-right text-emerald-800 whitespace-nowrap">${r.isRetired && acaSpend > 0 ? formatCurrency(acaSpend) : '—'}</td>
-            <td class="py-1.5 px-1 text-right text-teal-700 whitespace-nowrap">${ss > 0 ? formatCurrency(ss) : '—'}</td>
+            <td class="py-1.5 px-1 text-right font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">${r.isRetired ? formatCurrency(livingSpend) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-800 dark:text-emerald-400 whitespace-nowrap">${r.isRetired && acaSpend > 0 ? formatCurrency(acaSpend) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-teal-700 dark:text-teal-400 whitespace-nowrap">${ss > 0 ? formatCurrency(ss) : '—'}</td>
             <td class="py-1.5 px-1 text-right whitespace-nowrap">${flowText}</td>
-            <td class="py-1.5 px-1 text-right text-rose-700 font-medium whitespace-nowrap">${rmdReq > 0 ? formatCurrency(rmdReq) : '—'}</td>
-            <td class="py-1.5 px-1 text-right text-emerald-700 font-medium whitespace-nowrap">${rothConv > 0 ? formatCurrency(rothConv) : '—'}</td>
-            <td class="py-1.5 px-1 text-right text-amber-700 whitespace-nowrap">${tax > 0 ? formatCurrency(tax) : '—'}</td>
-            <td class="py-1.5 px-1 text-right text-sky-700 whitespace-nowrap">${formatCurrency(endTaxable)}</td>
-            <td class="py-1.5 px-1 text-right text-amber-700 whitespace-nowrap">${formatCurrency(endPreTax)}</td>
-            <td class="py-1.5 px-1 text-right text-emerald-700 whitespace-nowrap">${formatCurrency(endRoth)}</td>
-            <td class="py-1.5 px-1.5 text-right font-bold whitespace-nowrap ${isDepleted ? 'text-rose-600' : 'text-slate-900'}">${formatCurrency(endTotal)}</td>
+            <td class="py-1.5 px-1 text-right text-rose-700 dark:text-rose-400 font-medium whitespace-nowrap">${rmdReq > 0 ? formatCurrency(rmdReq) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-700 dark:text-emerald-400 font-medium whitespace-nowrap">${rothConv > 0 ? formatCurrency(rothConv) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-amber-700 dark:text-amber-400 whitespace-nowrap">${tax > 0 ? formatCurrency(tax) : '—'}</td>
+            <td class="py-1.5 px-1 text-right text-sky-700 dark:text-sky-400 whitespace-nowrap">${formatCurrency(endTaxable)}</td>
+            <td class="py-1.5 px-1 text-right text-amber-700 dark:text-amber-400 whitespace-nowrap">${formatCurrency(endPreTax)}</td>
+            <td class="py-1.5 px-1 text-right text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${formatCurrency(endRoth)}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold whitespace-nowrap ${isDepleted ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}">${formatCurrency(endTotal)}</td>
           </tr>
         `;
       }).join('');
 
       tbody.innerHTML = rowsHtml;
+    }
+
+    // =========================================================================
+    // PERSISTENCE (LOCALSTORAGE), JSON EXPORT/IMPORT & DARK MODE
+    // =========================================================================
+    function collectCurrentPlanState() {
+      const fields = {};
+      PLAN_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        fields[id] = el.type === 'checkbox' ? Boolean(el.checked) : el.value;
+      });
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        isRealDollars,
+        isDarkMode,
+        activePresetKey,
+        fields
+      };
+    }
+
+    function applyPlanState(stateObj) {
+      if (!stateObj || typeof stateObj !== 'object') return false;
+      const fields = stateObj.fields || stateObj;
+      let appliedCount = 0;
+
+      PLAN_FIELD_IDS.forEach(id => {
+        if (Object.prototype.hasOwnProperty.call(fields, id)) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === 'checkbox') {
+            el.checked = Boolean(fields[id]);
+          } else {
+            el.value = fields[id];
+          }
+          appliedCount++;
+        }
+      });
+
+      if (typeof stateObj.isRealDollars === 'boolean') {
+        isRealDollars = stateObj.isRealDollars;
+      }
+      if (typeof stateObj.isDarkMode === 'boolean') {
+        isDarkMode = stateObj.isDarkMode;
+      }
+      activePresetKey = stateObj.activePresetKey || '';
+      syncPresetButtonsUI();
+      syncDollarButtonsUI();
+      applyDarkModeUI();
+      return appliedCount > 0;
+    }
+
+    function saveStateToStorage() {
+      try {
+        const payload = collectCurrentPlanState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const badge = document.getElementById('cache-status-badge');
+        if (badge) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved locally`;
+        }
+      } catch (err) {
+        // Ignore storage quota / privacy mode errors gracefully
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return applyPlanState(parsed);
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function resetDefaults() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignore storage errors
+      }
+      isRealDollars = true;
+      syncDollarButtonsUI();
+      applyPreset('balanced', false);
+      saveStateToStorage();
+      showToast('Browser cache cleared. Restored Balanced 52 defaults.');
+    }
+
+    function exportScenarioJSON() {
+      const payload = collectCurrentPlanState();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `US_Early_Retirement_Plan_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Retirement plan exported as JSON.');
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('import-json-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleImportJSONFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const ok = applyPlanState(parsed);
+          if (!ok) {
+            showToast('Invalid JSON file: no valid retirement fields found.');
+            return;
+          }
+          recalculateAll();
+          showToast(`Loaded plan from "${file.name}".`);
+        } catch (err) {
+          showToast('Could not parse JSON file. Please verify the file format.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyDarkModeUI() {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('icon-sun');
+      const moonIcon = document.getElementById('icon-moon');
+      if (isDarkMode) {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+      }
+    }
+
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      applyDarkModeUI();
+      recalculateAll();
+      showToast(isDarkMode ? 'Dark mode enabled.' : 'Light mode enabled.');
+    }
+
+    function syncDollarButtonsUI() {
+      const btnReal = document.getElementById('btn-real');
+      const btnNominal = document.getElementById('btn-nominal');
+      if (!btnReal || !btnNominal) return;
+      if (isRealDollars) {
+        btnReal.className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
+        btnNominal.className = 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      } else {
+        btnNominal.className = 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
+        btnReal.className = 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function syncPresetButtonsUI() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
+      });
+      if (activePresetKey) {
+        const activeBtn = document.getElementById('preset-' + activePresetKey);
+        if (activeBtn) {
+          activeBtn.className = 'preset-btn px-2 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition';
+        }
+      }
     }
 
     // =========================================================================
@@ -1863,24 +2122,16 @@
       updateDashboard(inp, results);
       renderCharts(inp, results.schedule);
       renderLedger(results.schedule);
+      saveStateToStorage();
     }
 
     function setDollarMode(realMode) {
       isRealDollars = realMode;
-      const btnReal = document.getElementById('btn-real');
-      const btnNominal = document.getElementById('btn-nominal');
-
-      if (isRealDollars) {
-        btnReal.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
-        btnNominal.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-      } else {
-        btnNominal.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition';
-        btnReal.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-      }
+      syncDollarButtonsUI();
       recalculateAll();
     }
 
-    function applyPreset(key) {
+    function applyPreset(key, shouldNotify = false) {
       const p = PRESETS[key];
       if (!p) return;
 
@@ -1894,15 +2145,12 @@
         }
       });
 
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
-      });
-      const activeBtn = document.getElementById('preset-' + key);
-      if (activeBtn) {
-        activeBtn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition';
-      }
-
+      activePresetKey = key;
+      syncPresetButtonsUI();
       recalculateAll();
+      if (shouldNotify) {
+        showToast(`Applied ${key.charAt(0).toUpperCase() + key.slice(1)} preset.`);
+      }
     }
 
     function toggleAuditPanel() {
@@ -1990,18 +2238,24 @@
       showToast('Senior CPA projection ledger exported to CSV.');
     }
 
-    // Attach listeners to all input controls
+    // Attach listeners to all input controls and hydrate from browser cache
     window.addEventListener('DOMContentLoaded', () => {
       const inputs = document.querySelectorAll('input[type="range"], input[type="number"], input[type="checkbox"], select');
       inputs.forEach(input => {
         const evtType = (input.tagName === 'SELECT' || input.type === 'checkbox') ? 'change' : 'input';
         input.addEventListener(evtType, () => {
-          document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
-          });
+          activePresetKey = '';
+          syncPresetButtonsUI();
           recalculateAll();
         });
       });
+
+      // Restore cached session if available, otherwise respect system dark preference on fresh visit
+      const restored = loadStateFromStorage();
+      if (!restored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        isDarkMode = true;
+        applyDarkModeUI();
+      }
 
       recalculateAll();
     });

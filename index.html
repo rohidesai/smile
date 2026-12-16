@@ -516,6 +516,33 @@
             </div>
           </div>
         </section>
+
+        <!-- Card 5: One-Time & Lump-Sum Milestones -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              5. One-Time & Lump-Sum Expenses
+            </h2>
+            <button type="button" onclick="addMilestoneRow()" class="px-2.5 py-1 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition flex items-center gap-1">
+              <span>+ Add Item</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3.5">Add college tuition, bucket-list trips, roof/auto replacements (Today's $, inflation-indexed).</p>
+
+          <div id="milestones-list" class="space-y-2.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <div id="milestones-empty" class="hidden text-center py-4 px-3 rounded-xl bg-stone-50 dark:bg-slate-850/60 border border-dashed border-stone-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+            No one-time expenses added. Click <strong>+ Add Item</strong> to model college years, big trips, or lump sums.
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-stone-200 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Total Lump-Sum Outflows (Today's $):</span>
+            <span id="total-milestones-cost" class="font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">$0</span>
+          </div>
+        </section>
       </aside>
 
       <!-- RIGHT COLUMN: KPIs, CPA Diagnostics, Charts & Ledger (8 cols on desktop) -->
@@ -632,7 +659,7 @@
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-800 dark:bg-slate-400 inline-block"></span> Portfolio Draw (Net)</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-500 inline-block"></span> Social Security</span>
               <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Tax Paid</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> After-Tax Living Need</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Total Living + Lump-Sum Need</span>
             </div>
           </div>
           <div class="relative w-full h-[290px] sm:h-[320px]">
@@ -667,6 +694,7 @@
                   <th class="py-1.5 px-1 whitespace-nowrap">Age</th>
                   <th class="py-1.5 px-1 whitespace-nowrap">Phase</th>
                   <th class="py-1.5 px-1 text-right whitespace-nowrap">Living</th>
+                  <th class="py-1.5 px-1 text-right whitespace-nowrap">1-Time</th>
                   <th class="py-1.5 px-1 text-right whitespace-nowrap">ACA</th>
                   <th class="py-1.5 px-1 text-right whitespace-nowrap">SS</th>
                   <th class="py-1.5 px-1 text-right whitespace-nowrap">Net Flow</th>
@@ -723,6 +751,12 @@
     let latestSchedule = [];
     let isLedgerOpen = true;
     let isAuditOpen = true;
+
+    const DEFAULT_MILESTONES = [
+      { id: 'ms_1', name: 'College Tuition (4 Yrs)', startAge: 48, years: 4, annualCost: 35000 },
+      { id: 'ms_2', name: 'Bucket-List World Trip', startAge: 55, years: 1, annualCost: 25000 }
+    ];
+    let oneTimeMilestones = JSON.parse(JSON.stringify(DEFAULT_MILESTONES));
 
     // IRS Uniform Lifetime Table (Distribution Period by Age) for IRC §401(a)(9) RMDs
     const IRS_UNIFORM_LIFETIME_TABLE = {
@@ -791,7 +825,10 @@
         enableRothLadder: true,
         rothLadderCeiling: '12',
         nominalReturn: 7.8,
-        inflationRate: 2.5
+        inflationRate: 2.5,
+        milestones: [
+          { id: 'ms_agg_1', name: 'Sabbatical World Travel', startAge: 46, years: 2, annualCost: 22000 }
+        ]
       },
       balanced: {
         currentAge: 38,
@@ -814,7 +851,11 @@
         enableRothLadder: true,
         rothLadderCeiling: '12',
         nominalReturn: 7.5,
-        inflationRate: 2.5
+        inflationRate: 2.5,
+        milestones: [
+          { id: 'ms_1', name: 'College Tuition (4 Yrs)', startAge: 48, years: 4, annualCost: 35000 },
+          { id: 'ms_2', name: 'Bucket-List World Trip', startAge: 55, years: 1, annualCost: 25000 }
+        ]
       },
       fat: {
         currentAge: 42,
@@ -837,9 +878,148 @@
         enableRothLadder: true,
         rothLadderCeiling: '22',
         nominalReturn: 7.5,
-        inflationRate: 2.5
+        inflationRate: 2.5,
+        milestones: [
+          { id: 'ms_fat_1', name: 'Private University (4 Yrs)', startAge: 50, years: 4, annualCost: 65000 },
+          { id: 'ms_fat_2', name: 'European Villa & Travel', startAge: 58, years: 2, annualCost: 45000 }
+        ]
       }
     };
+
+    // =========================================================================
+    // ONE-TIME & LUMP-SUM MILESTONES MANAGER
+    // =========================================================================
+    function renderMilestonesList() {
+      const container = document.getElementById('milestones-list');
+      const emptyBox = document.getElementById('milestones-empty');
+      const totalEl = document.getElementById('total-milestones-cost');
+      if (!container) return;
+
+      if (!oneTimeMilestones.length) {
+        container.innerHTML = '';
+        if (emptyBox) emptyBox.classList.remove('hidden');
+        if (totalEl) totalEl.textContent = '$0';
+        return;
+      }
+
+      if (emptyBox) emptyBox.classList.add('hidden');
+      let grandTotal = 0;
+
+      container.innerHTML = oneTimeMilestones.map((m, idx) => {
+        const yrs = Math.max(1, parseInt(m.years, 10) || 1);
+        const cost = Math.max(0, parseFloat(m.annualCost) || 0);
+        const startA = parseInt(m.startAge, 10) || 50;
+        const endA = startA + yrs - 1;
+        grandTotal += cost * yrs;
+
+        return `
+          <div class="p-2.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200/80 dark:border-indigo-800/50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" value="${String(m.name || '').replace(/"/g, '&quot;')}" placeholder="Expense name (e.g., College, Trip)"
+                oninput="updateMilestoneField(${idx}, 'name', this.value)"
+                class="w-full px-2 py-1 text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-indigo-200 dark:border-indigo-700/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="removeMilestoneRow(${idx})" title="Remove item"
+                class="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Start Age</label>
+                <input type="number" min="22" max="105" value="${startA}"
+                  oninput="updateMilestoneField(${idx}, 'startAge', this.value)"
+                  class="w-full px-2 py-1 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Duration (Yrs)</label>
+                <input type="number" min="1" max="20" value="${yrs}"
+                  oninput="updateMilestoneField(${idx}, 'years', this.value)"
+                  class="w-full px-2 py-1 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Annual Cost ($)</label>
+                <input type="number" min="0" step="1000" value="${cost}"
+                  oninput="updateMilestoneField(${idx}, 'annualCost', this.value)"
+                  class="w-full px-2 py-1 text-xs font-bold text-indigo-800 dark:text-indigo-300 bg-white dark:bg-slate-850 border border-indigo-300 dark:border-indigo-700/70 rounded-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-indigo-900/75 dark:text-indigo-300/75 pt-0.5">
+              <span>${yrs === 1 ? `One-time at Age ${startA}` : `Ages ${startA}–${endA} (${yrs} yrs)`}</span>
+              <span class="font-semibold tabular-nums">Subtotal: ${formatCurrency(cost * yrs)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (totalEl) totalEl.textContent = formatCurrency(grandTotal);
+    }
+
+    function addMilestoneRow() {
+      const currentAge = parseInt(document.getElementById('currentAge').value, 10) || 38;
+      const retireAge = parseInt(document.getElementById('retireAge').value, 10) || 52;
+      const defaultAge = Math.max(currentAge + 1, retireAge);
+      oneTimeMilestones.push({
+        id: 'ms_' + Date.now(),
+        name: 'Special Trip / Lump Sum',
+        startAge: defaultAge,
+        years: 1,
+        annualCost: 20000
+      });
+      activePresetKey = '';
+      syncPresetButtonsUI();
+      renderMilestonesList();
+      recalculateAll();
+    }
+
+    function removeMilestoneRow(index) {
+      oneTimeMilestones.splice(index, 1);
+      activePresetKey = '';
+      syncPresetButtonsUI();
+      renderMilestonesList();
+      recalculateAll();
+    }
+
+    function updateMilestoneField(index, field, rawVal) {
+      if (!oneTimeMilestones[index]) return;
+      if (field === 'name') {
+        oneTimeMilestones[index].name = rawVal;
+      } else if (field === 'startAge') {
+        oneTimeMilestones[index].startAge = parseInt(rawVal, 10) || 22;
+      } else if (field === 'years') {
+        oneTimeMilestones[index].years = Math.max(1, parseInt(rawVal, 10) || 1);
+      } else if (field === 'annualCost') {
+        oneTimeMilestones[index].annualCost = Math.max(0, parseFloat(rawVal) || 0);
+      }
+      activePresetKey = '';
+      syncPresetButtonsUI();
+
+      // Update subtotal and total badge without losing input focus
+      let grandTotal = 0;
+      oneTimeMilestones.forEach(m => {
+        grandTotal += (Math.max(0, parseFloat(m.annualCost) || 0)) * (Math.max(1, parseInt(m.years, 10) || 1));
+      });
+      const totalEl = document.getElementById('total-milestones-cost');
+      if (totalEl) totalEl.textContent = formatCurrency(grandTotal);
+
+      recalculateAll();
+    }
+
+    function getMilestoneCostForAge(age) {
+      let sum = 0;
+      const labels = [];
+      for (const m of oneTimeMilestones) {
+        const startA = parseInt(m.startAge, 10) || 0;
+        const yrs = Math.max(1, parseInt(m.years, 10) || 1);
+        const cost = Math.max(0, parseFloat(m.annualCost) || 0);
+        if (cost > 0 && age >= startA && age < startA + yrs) {
+          sum += cost;
+          if (m.name) labels.push(m.name);
+        }
+      }
+      return { costReal: sum, labels };
+    }
 
     // =========================================================================
     // FORMATTING & CPA TAX HELPERS
@@ -1131,29 +1311,22 @@
         const yearIndex = age - inp.currentAge;
         const inflationFactor = Math.pow(1 + inp.inflationRate, yearIndex);
         const isRetired = age >= inp.retireAge;
-
-        // Unlock any 5-year seasoned Roth conversions
-        for (let i = rothConversionQueue.length - 1; i >= 0; i--) {
-          if (age >= rothConversionQueue[i].unlockAge) {
-            rothPenaltyFreeBasis += rothConversionQueue[i].amountNominal;
-            rothConversionQueue.splice(i, 1);
-          }
-        }
-
         const startTotalNominal = taxable + preTax + roth;
 
         if (age === inp.retireAge) {
           retireNestEggNominal = startTotalNominal;
           retireNestEggReal = startTotalNominal / inflationFactor;
-          retireLiquidBridgeNominal = taxable + rothPenaltyFreeBasis;
+          retireLiquidBridgeNominal = taxable + Math.min(roth, rothPenaltyFreeBasis);
           retireLiquidBridgeReal = retireLiquidBridgeNominal / inflationFactor;
         }
 
-        // Determine Life Phase & After-Tax Living Need (including Pre-Medicare ACA Healthcare <65)
+        // Determine Life Phase & After-Tax Living Need (including Pre-Medicare ACA Healthcare <65 & One-Time Milestones)
         let phase = 'Accumulation';
         let livingSpendReal = 0;
         let acaSpendReal = 0;
-        let baseSpendReal = 0;
+        const milestoneInfo = getMilestoneCostForAge(age);
+        const oneTimeSpendReal = milestoneInfo.costReal;
+        let baseSpendReal = oneTimeSpendReal;
 
         if (isRetired) {
           retirementYearCount++;
@@ -1161,15 +1334,15 @@
             phase = 'Go-Go';
             livingSpendReal = inp.spendGoGo;
             acaSpendReal = inp.acaHealthcareAnnual;
-            baseSpendReal = livingSpendReal + acaSpendReal;
+            baseSpendReal = livingSpendReal + acaSpendReal + oneTimeSpendReal;
           } else if (age < 80) {
             phase = 'Slow-Go';
             livingSpendReal = inp.spendSlowGo;
-            baseSpendReal = livingSpendReal;
+            baseSpendReal = livingSpendReal + oneTimeSpendReal;
           } else {
             phase = 'No-Go';
             livingSpendReal = inp.spendNoGo;
-            baseSpendReal = livingSpendReal;
+            baseSpendReal = livingSpendReal + oneTimeSpendReal;
           }
           totalRetirementSpendReal += baseSpendReal;
 
@@ -1180,6 +1353,7 @@
         }
 
         const livingSpendNominal = livingSpendReal * inflationFactor;
+        const oneTimeSpendNominal = oneTimeSpendReal * inflationFactor;
         const acaSpendNominal = acaSpendReal * inflationFactor;
         const spendNominal = baseSpendReal * inflationFactor;
         const ssNominal = isRetired && age >= inp.ssAge ? inp.ssBenefit * inflationFactor : 0;
@@ -1192,9 +1366,9 @@
         let excessRmdReinvestedNominal = 0;
         let estTaxNominal = 0;
 
-        if (!isRetired) {
+        if (!isRetired && oneTimeSpendNominal <= 0) {
           // =================================================================
-          // ACCUMULATION PHASE
+          // PURE ACCUMULATION PHASE (NO LUMP-SUM OUTFLOWS THIS YEAR)
           // =================================================================
           const taxableAddNominal = inp.taxableContrib * inflationFactor;
           const preTaxAddNominal = preTaxAnnualAdd * inflationFactor;
@@ -1209,12 +1383,25 @@
           rothPenaltyFreeBasis += rothAddNominal;
         } else {
           // =================================================================
-          // RETIREMENT DISTRIBUTION & TAX ENGINE
+          // RETIREMENT OR PRE-RETIREMENT LUMP-SUM DISTRIBUTION & TAX ENGINE
           // =================================================================
+          let taxableAddNominal = 0;
+          let preTaxAddNominal = 0;
+          let rothAddNominal = 0;
+
+          if (!isRetired) {
+            taxableAddNominal = inp.taxableContrib * inflationFactor;
+            preTaxAddNominal = preTaxAnnualAdd * inflationFactor;
+            rothAddNominal = rothAnnualAdd * inflationFactor;
+            netContributionNominal = taxableAddNominal + preTaxAddNominal + rothAddNominal;
+          }
+
           // Apply portfolio growth first (start-of-year balance grows through year)
-          const startTaxableGrow = taxable * (1 + inp.nominalReturn);
-          const startPreTaxGrow = preTax * (1 + inp.nominalReturn);
-          const startRothGrow = roth * (1 + inp.nominalReturn);
+          const startTaxableGrow = taxable * (1 + inp.nominalReturn) + taxableAddNominal;
+          const startPreTaxGrow = preTax * (1 + inp.nominalReturn) + preTaxAddNominal;
+          const startRothGrow = roth * (1 + inp.nominalReturn) + rothAddNominal;
+          taxableBasis += taxableAddNominal;
+          rothPenaltyFreeBasis += rothAddNominal;
 
           // 1. SECURE 2.0 Required Minimum Distribution (based on prior year-end preTax balance)
           if (age >= rmdStartAge && preTax > 0) {
@@ -1294,9 +1481,9 @@
               remNeed -= takeRoth;
             }
 
-            // 3. Optional 5-Year Roth Conversion Ladder (active prior to RMD start age)
+            // 3. Optional 5-Year Roth Conversion Ladder (active in retirement prior to RMD start age)
             convPreTaxToRoth = 0;
-            if (inp.enableRothLadder && age < rmdStartAge) {
+            if (isRetired && inp.enableRothLadder && age < rmdStartAge) {
               const remPreTaxAfterDraw = Math.max(0, startPreTaxGrow - drawPreTax);
               if (remPreTaxAfterDraw > 0) {
                 let ceilingReal = taxParams.stdDeduction;
@@ -1360,10 +1547,10 @@
           if (age < 60 && (taxable + rothPenaltyFreeBasis) <= 1 && spendNominal > ssNominal) {
             bridgeShortfallYears++;
           }
-          if (age < 65 && acaSpendReal > 0 && taxResult.agiReal > taxParams.aca400FPL) {
+          if (isRetired && age < 65 && acaSpendReal > 0 && taxResult.agiReal > taxParams.aca400FPL) {
             acaCliffYears++;
           }
-          if (age >= 65 && taxResult.agiReal > taxParams.irmaaStartMAGI) {
+          if (isRetired && age >= 65 && taxResult.agiReal > taxParams.irmaaStartMAGI) {
             irmaaYears++;
           }
 
@@ -1384,6 +1571,7 @@
           inflationFactor,
           startTotalNominal,
           livingSpendNominal,
+          oneTimeSpendNominal,
           acaSpendNominal,
           spendNominal,
           ssNominal,
@@ -1401,6 +1589,8 @@
           // Real (Today's Dollars)
           startTotalReal: startTotalNominal / inflationFactor,
           livingSpendReal,
+          oneTimeSpendReal,
+          milestoneLabels: milestoneInfo.labels,
           acaSpendReal,
           spendReal: baseSpendReal,
           ssReal,
@@ -1875,6 +2065,7 @@
       const tbody = document.getElementById('ledger-tbody');
       const rowsHtml = schedule.map(r => {
         const livingSpend = isRealDollars ? r.livingSpendReal : r.livingSpendNominal;
+        const oneTimeSpend = isRealDollars ? r.oneTimeSpendReal : r.oneTimeSpendNominal;
         const acaSpend = isRealDollars ? r.acaSpendReal : r.acaSpendNominal;
         const ss = isRealDollars ? r.ssReal : r.ssNominal;
         const grossDraw = isRealDollars ? r.grossWithdrawalReal : r.grossWithdrawalNominal;
@@ -1900,11 +2091,20 @@
           shortPhase = 'No-Go';
         }
 
-        const flowText = r.isRetired
-          ? `<span class="text-slate-900 dark:text-slate-100 font-medium">-${formatCurrency(grossDraw)}</span>`
-          : `<span class="text-emerald-700 dark:text-emerald-400 font-medium">+${formatCurrency(netContrib)}</span>`;
+        let flowText = '';
+        if (r.isRetired) {
+          flowText = `<span class="text-slate-900 dark:text-slate-100 font-medium">-${formatCurrency(grossDraw)}</span>`;
+        } else if (grossDraw > 0) {
+          const netWorkFlow = netContrib - grossDraw;
+          flowText = netWorkFlow >= 0
+            ? `<span class="text-emerald-700 dark:text-emerald-400 font-medium">+${formatCurrency(netWorkFlow)}</span>`
+            : `<span class="text-indigo-700 dark:text-indigo-400 font-medium">${formatCurrency(netWorkFlow)}</span>`;
+        } else {
+          flowText = `<span class="text-emerald-700 dark:text-emerald-400 font-medium">+${formatCurrency(netContrib)}</span>`;
+        }
 
         const isDepleted = r.isRetired && endTotal <= 1;
+        const milestoneTitle = r.milestoneLabels && r.milestoneLabels.length ? r.milestoneLabels.join(', ') : '';
 
         return `
           <tr class="${isDepleted ? 'bg-rose-50/70 dark:bg-rose-950/30' : 'hover:bg-stone-50/90 dark:hover:bg-slate-850/90'} transition-colors">
@@ -1914,6 +2114,7 @@
               <span class="inline-block px-1 py-0.5 rounded text-[9px] font-semibold ${badgeClass}">${shortPhase}</span>
             </td>
             <td class="py-1.5 px-1 text-right font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">${r.isRetired ? formatCurrency(livingSpend) : '—'}</td>
+            <td class="py-1.5 px-1 text-right font-medium text-indigo-700 dark:text-indigo-400 whitespace-nowrap" title="${milestoneTitle}">${oneTimeSpend > 0 ? formatCurrency(oneTimeSpend) : '—'}</td>
             <td class="py-1.5 px-1 text-right text-emerald-800 dark:text-emerald-400 whitespace-nowrap">${r.isRetired && acaSpend > 0 ? formatCurrency(acaSpend) : '—'}</td>
             <td class="py-1.5 px-1 text-right text-teal-700 dark:text-teal-400 whitespace-nowrap">${ss > 0 ? formatCurrency(ss) : '—'}</td>
             <td class="py-1.5 px-1 text-right whitespace-nowrap">${flowText}</td>
@@ -1942,12 +2143,13 @@
         fields[id] = el.type === 'checkbox' ? Boolean(el.checked) : el.value;
       });
       return {
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         isRealDollars,
         isDarkMode,
         activePresetKey,
-        fields
+        fields,
+        milestones: oneTimeMilestones
       };
     }
 
@@ -1968,6 +2170,17 @@
           appliedCount++;
         }
       });
+
+      if (Array.isArray(stateObj.milestones)) {
+        oneTimeMilestones = stateObj.milestones.map((m, idx) => ({
+          id: m.id || 'ms_' + idx,
+          name: String(m.name || 'Milestone'),
+          startAge: parseInt(m.startAge, 10) || 50,
+          years: Math.max(1, parseInt(m.years, 10) || 1),
+          annualCost: Math.max(0, parseFloat(m.annualCost) || 0)
+        }));
+      }
+      renderMilestonesList();
 
       if (typeof stateObj.isRealDollars === 'boolean') {
         isRealDollars = stateObj.isRealDollars;
@@ -2136,6 +2349,7 @@
       if (!p) return;
 
       Object.keys(p).forEach(field => {
+        if (field === 'milestones') return;
         const el = document.getElementById(field);
         if (!el) return;
         if (el.type === 'checkbox') {
@@ -2144,6 +2358,13 @@
           el.value = p[field];
         }
       });
+
+      if (Array.isArray(p.milestones)) {
+        oneTimeMilestones = JSON.parse(JSON.stringify(p.milestones));
+      } else {
+        oneTimeMilestones = [];
+      }
+      renderMilestonesList();
 
       activePresetKey = key;
       syncPresetButtonsUI();
@@ -2188,6 +2409,7 @@
         'Phase',
         `Start_Balance_${modeLabel}`,
         `Living_Spend_${modeLabel}`,
+        `OneTime_Expenses_${modeLabel}`,
         `ACA_Healthcare_${modeLabel}`,
         `Total_Net_Spending_${modeLabel}`,
         `Social_Security_${modeLabel}`,
@@ -2210,6 +2432,7 @@
           `"${r.phase}"`,
           Math.round(isRealDollars ? r.startTotalReal : r.startTotalNominal),
           Math.round(isRealDollars ? r.livingSpendReal : r.livingSpendNominal),
+          Math.round(isRealDollars ? r.oneTimeSpendReal : r.oneTimeSpendNominal),
           Math.round(isRealDollars ? r.acaSpendReal : r.acaSpendNominal),
           Math.round(isRealDollars ? r.spendReal : r.spendNominal),
           Math.round(isRealDollars ? r.ssReal : r.ssNominal),
@@ -2252,9 +2475,12 @@
 
       // Restore cached session if available, otherwise respect system dark preference on fresh visit
       const restored = loadStateFromStorage();
-      if (!restored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        isDarkMode = true;
-        applyDarkModeUI();
+      if (!restored) {
+        renderMilestonesList();
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          isDarkMode = true;
+          applyDarkModeUI();
+        }
       }
 
       recalculateAll();

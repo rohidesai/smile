@@ -3,247 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Age-Adjusted Spending Planner</title>
-  <!-- Tailwind CSS -->
+  <title>Early Retirement Studio V3 | Private Wealth Canvas</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js & Annotation Plugin -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            slate: {
-              850: '#172033',
-              900: '#0f172a',
-              950: '#090d16',
-            },
-            emerald: {
-              650: '#058c64',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { slate: { 850: '#141d2e', 950: '#070b14' } }
         }
       }
     };
   </script>
 
   <style>
-    /* Custom subtle range slider styling */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 999px;
-      background: #e2e8f0;
-    }
-    html.dark input[type="range"]::-webkit-slider-runnable-track {
-      background: #334155;
-    }
+    /* Smooth custom sliders */
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: 999px; background: #cbd5e1; }
+    html.dark input[type="range"]::-webkit-slider-runnable-track { background: #334155; }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 18px;
-      width: 18px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      margin-top: -6px;
-      transition: transform 0.12s ease, background-color 0.12s ease;
+      -webkit-appearance: none; appearance: none; height: 16px; width: 16px; border-radius: 50%;
+      background: #10b981; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      margin-top: -5.5px; transition: transform 0.12s ease;
     }
-    html.dark input[type="range"]::-webkit-slider-thumb {
-      background: #10b981;
-      border: 2px solid #0f172a;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-      background: #059669;
-    }
-    input[type="range"]::-moz-range-track {
-    /* V2 Studio Layout Overrides - Distinct Executive Tabbed Wealth App */
-    body.layout-v2 {
-      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.08), transparent 40%),
-    /* V2 Studio Layout Overrides - Private Wealth Management Client Portal */
-    body.layout-v2 {
-      background: #f8fafc;
-    }
-    html.dark body.layout-v2 {
-      background: #060a12;
-    }
-    body.layout-v2 header {
-      background: rgba(9, 13, 22, 0.96);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    body.layout-v2 main {
-      max-width: 1320px;
-      padding-top: 1.5rem;
-    }
-    body.layout-v2 main .grid.lg\:grid-cols-12 {
-      display: block;
-    }
-    body.layout-v2 #v2-inputs {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 1.5rem;
-    }
-    @media (min-width: 768px) {
-      body.layout-v2 #v2-inputs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    body.layout-v2 #v2-inputs > section,
-    body.layout-v2 .lg\:col-span-8 > section {
-      border-radius: 1.25rem;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -16px rgba(15, 23, 42, 0.12);
-    }
-    html.dark body.layout-v2 #v2-inputs > section,
-    html.dark body.layout-v2 .lg\:col-span-8 > section {
-      background: #0c1220;
-      border-color: rgba(148, 163, 184, 0.14);
-      box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.6);
-    }
-    body.layout-v2 #v2-kpis {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (min-width: 1024px) {
-      body.layout-v2 #v2-kpis {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-    body.layout-v2 #v2-kpis > div {
-      border-radius: 1.125rem;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      padding: 1.25rem;
-    }
-    html.dark body.layout-v2 #v2-kpis > div {
-      background: #0c1220;
-      border-color: rgba(148, 163, 184, 0.14);
-    }
-    body.layout-v2 .v2-hidden-tab {
-      display: none !important;
-    }
-    body.layout-v2 .v2-tab-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
-    }
-    html.dark body.layout-v2 .v2-tab-btn.active {
-      background: #10b981;
-      color: #042f2e;
-    }
+    html.dark input[type="range"]::-webkit-slider-thumb { border-color: #0f172a; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+    /* Accordion smooth panel */
+    .acc-body { display: none; }
+    .acc-item.open .acc-body { display: block; }
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    /* Drawer transition */
+    #cpa-drawer { transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    #cpa-drawer.open { transform: translateX(0); }
+    #drawer-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    #drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    /* Segmented chart tab */
+    .chart-tab.active { background: #0f172a; color: #fff; }
+    html.dark .chart-tab.active { background: #10b981; color: #042f2e; }
   </style>
 </head>
 
-<body class="bg-stone-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900 dark:selection:text-emerald-100 transition-colors duration-200">
-  <!-- Top Wealth-Management Navigation Bar -->
-  <header class="bg-slate-900 dark:bg-slate-900/95 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm backdrop-blur">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-inner shrink-0">
-          <!-- Shield / Compass CPA Icon -->
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 1. THIN TOP UTILITY BAR (56px)                                        -->
+  <!-- ===================================================================== -->
+  <header class="h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shrink-0">
+    <div class="h-full max-w-[1600px] mx-auto px-4 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
+          $
         </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">U.S. Early Retirement & Spending Smile Planner</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Senior CPA Tax & RMD Engine
-            </span>
-            <span id="cache-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Saved locally
-            </span>
-          </div>
-          <p class="text-xs text-slate-400">2026 Federal/State tax gross-ups, SECURE 2.0 RMDs, 5-Yr Roth Conversion Ladder & ACA/IRMAA cliff alerts</p>
+        <div class="truncate">
+          <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white">RetireStudio</span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">V3 Canvas</span>
         </div>
       </div>
 
-      <!-- Presets, Storage/JSON Controls, Currency Basis & Dark Mode Toggle -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- V1 / V2 Layout Switcher -->
-        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
-          <button type="button" id="layout-v1-btn" onclick="setLayoutMode('v1')" class="px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition">
-            V1 Classic
-          </button>
-          <button type="button" id="layout-v2-btn" onclick="setLayoutMode('v2')" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
-            V2 Studio
-          </button>
-        </div>
+      <!-- Center: Preset Selector & Dollar Basis -->
+      <div class="hidden md:flex items-center gap-2">
+        <select id="presetSelect" onchange="applyPreset(this.value, true)"
+          class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="aggressive">Preset: Aggressive FIRE (45)</option>
+          <option value="balanced" selected>Preset: Balanced (52)</option>
+          <option value="fat">Preset: Fat FIRE (55)</option>
+        </select>
 
-        <!-- Preset Pills -->
-        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
-          <span class="px-2 text-slate-400 hidden 2xl:inline font-medium">Presets:</span>
-          <button type="button" onclick="applyPreset('aggressive')" id="preset-aggressive" class="preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
-            Aggressive 45
-          </button>
-          <button type="button" onclick="applyPreset('balanced')" id="preset-balanced" class="preset-btn px-2 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition">
-            Balanced 52
-          </button>
-          <button type="button" onclick="applyPreset('fat')" id="preset-fat" class="preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
-            Fat FIRE 55
-          </button>
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
+          <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-2.5 py-1 rounded-md font-semibold bg-emerald-600 text-white transition">Today's $</button>
+          <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition">Future $</button>
         </div>
+      </div>
 
-        <!-- JSON Export / Import & Cache Reset -->
-        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs gap-0.5">
-          <button type="button" onclick="exportScenarioJSON()" title="Download current plan parameters as a JSON file" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Export JSON</span>
-          </button>
-          <button type="button" onclick="triggerImportJSON()" title="Load a previously exported JSON plan file" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <span>Import JSON</span>
-          </button>
-          <button type="button" onclick="resetDefaults()" title="Clear browser cache and restore Balanced 52 defaults" class="px-2 py-1.5 rounded-lg font-medium text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition">
-            Reset
-          </button>
-          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
-        </div>
+      <!-- Right: Save/Load JSON, CPA Drawer Button, Theme -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="exportScenarioJSON()" title="Export JSON"
+          class="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Export
+        </button>
+        <button type="button" onclick="document.getElementById('import-json-input').click()" title="Import JSON"
+          class="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Import
+        </button>
+        <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
 
-        <!-- Today's Dollars vs Nominal Dollars Toggle -->
-        <div class="flex items-center bg-slate-850 p-1 rounded-xl border border-slate-700/80 text-xs">
-          <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition">
-            Today's $ (Real)
-          </button>
-          <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition">
-            Future $ (Nominal)
-          </button>
-        </div>
+        <button type="button" onclick="openCpaDrawer('ledger')"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+          <span>Ledger</span>
+          <span id="header-ledger-count" class="hidden sm:inline-block px-1.5 py-0.2 rounded bg-emerald-950/40 text-[10px] tabular-nums">0 yrs</span>
+        </button>
 
-        <!-- Dark / Light Mode Toggle -->
-        <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" title="Switch Light / Dark Mode"
-          class="p-2 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700/80 text-slate-200 hover:text-white transition flex items-center justify-center">
-          <!-- Sun Icon (shown in dark mode) -->
+        <button type="button" onclick="openCpaDrawer('audit')"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/60 shadow-sm transition">
+          <span>CPA Proof</span>
+          <span class="hidden sm:inline text-emerald-300">→</span>
+        </button>
+
+        <button type="button" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode"
+          class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <!-- Moon Icon (shown in light mode) -->
-          <svg id="icon-moon" class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
         </button>
@@ -251,1059 +122,493 @@
     </div>
   </header>
 
-  <!-- V2 Studio Sub-Navigation Bar (Only visible in V2 mode) -->
-  <div id="v2-subnav" class="hidden bg-white/95 dark:bg-slate-950/95 border-b border-slate-200 dark:border-slate-800 sticky top-[68px] z-20 backdrop-blur-md">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-        <button type="button" data-v2tab="overview" onclick="setV2Tab('overview')" class="v2-tab-btn active px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Executive Summary
-        </button>
-        <button type="button" data-v2tab="inputs" onclick="setV2Tab('inputs')" class="v2-tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Balance Sheet & Assumptions
-        </button>
-        <button type="button" data-v2tab="audit" onclick="setV2Tab('audit')" class="v2-tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Tax & Audit Memo
-        </button>
-        <button type="button" data-v2tab="ledger" onclick="setV2Tab('ledger')" class="v2-tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          Projection Ledger
-        </button>
-      </div>
-      <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        <span>Private Wealth Client Portal</span>
-      </div>
-    </div>
-  </div>
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN 3-ZONE WORKSPACE (ACCORDION SIDEBAR + STORY CANVAS)           -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
 
-  <!-- Main Workspace Grid -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- V2 Private Wealth Client Hero Banner & Live Scenario Levers -->
-    <section id="v2-hero-banner" class="hidden mb-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white border border-slate-800 shadow-lg overflow-hidden">
-      <div class="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div class="max-w-xl">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px] font-semibold uppercase tracking-wider mb-3">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Interactive Retirement Plan Preview
-          </div>
-          <h2 id="v2-hero-headline" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            On Track to Retire at Age <span class="kpi-retire-age">52</span>
-          </h2>
-          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
-            Adjust the client scenario levers below to test retiring earlier, spending more during peak active years, or stress-testing portfolio returns—every chart updates instantaneously.
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5 mt-4">
-            <button type="button" onclick="autoSolveSpendingSmile()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-sm transition">
-              Auto-Solve Max Spending
-            </button>
-            <button type="button" onclick="setV2Tab('inputs')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition">
-              Edit Full Balance Sheet →
-            </button>
-          </div>
-        </div>
+    <!-- LEFT: COLLAPSIBLE ACCORDION SIDEBAR (310px) -->
+    <aside class="w-full lg:w-[310px] shrink-0 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 p-3 space-y-2 lg:min-h-[calc(100vh-56px)]">
+      <div class="flex items-center justify-between px-1 pb-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Life & Assumptions</span>
+        <button type="button" onclick="resetDefaults()" class="text-[11px] font-medium text-slate-400 hover:text-rose-500 transition">Reset</button>
+      </div>
 
-        <!-- Live Interactive Client Levers (mirrors main inputs in real time) -->
-        <div class="w-full lg:w-[440px] bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm space-y-4">
-          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-            <span>Quick Scenario Levers</span>
-            <span class="text-emerald-300">Live Sync</span>
+      <!-- Accordion 1: Timeline -->
+      <div class="acc-item open rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 overflow-hidden" data-acc="timeline">
+        <button type="button" onclick="toggleAcc('timeline')" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">1. Timeline</span>
+          <svg class="acc-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="acc-body px-3.5 pb-3.5 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><label for="currentAge" class="text-slate-500">Current Age</label><span class="font-bold tabular-nums"><span id="val-currentAge">38</span> yrs</span></div>
+            <input type="range" id="currentAge" min="22" max="70" value="38" class="w-full" />
           </div>
           <div>
-            <div class="flex justify-between text-xs mb-1">
-              <label for="v2-quick-retireAge" class="text-slate-300">Target Retirement Age</label>
-              <span class="font-bold text-white tabular-nums"><span id="v2-val-retireAge">52</span> yrs</span>
-            </div>
-            <input type="range" id="v2-quick-retireAge" min="30" max="75" value="52" class="w-full" />
+            <div class="flex justify-between mb-1"><label for="retireAge" class="text-slate-500">Target Retire Age</label><span class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums"><span id="val-retireAge">52</span> yrs</span></div>
+            <input type="range" id="retireAge" min="30" max="75" value="52" class="w-full" />
           </div>
           <div>
-            <div class="flex justify-between text-xs mb-1">
-              <label for="v2-quick-spendGoGo" class="text-slate-300">Peak "Go-Go" Spending (Today's $)</label>
-              <span class="font-bold text-emerald-300 tabular-nums" id="v2-val-spendGoGo">$85,000/yr</span>
-            </div>
-            <input type="range" id="v2-quick-spendGoGo" min="30000" max="250000" step="2500" value="85000" class="w-full" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <label for="v2-quick-nominalReturn" class="text-slate-300">Expected Annual Return</label>
-              <span class="font-bold text-white tabular-nums"><span id="v2-val-nominalReturn">7.5</span>%</span>
-            </div>
-            <input type="range" id="v2-quick-nominalReturn" min="3.0" max="11.0" step="0.1" value="7.5" class="w-full" />
+            <div class="flex justify-between mb-1"><label for="endAge" class="text-slate-500">Plan Horizon</label><span class="font-bold tabular-nums"><span id="val-endAge">92</span> yrs</span></div>
+            <input type="range" id="endAge" min="75" max="105" value="92" class="w-full" />
           </div>
         </div>
       </div>
-    </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LEFT COLUMN: CPA Inputs Panel (4 cols on desktop) -->
-      <aside id="v2-inputs" class="lg:col-span-4 space-y-5">
-          <div class="space-y-4">
-            <!-- Current Age -->
-            <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="currentAge" class="text-slate-600 dark:text-slate-400">Current Age</label>
-                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-currentAge">38</span> yrs</span>
-              </div>
-              <input type="range" id="currentAge" min="22" max="70" value="38" class="w-full" />
+      <!-- Accordion 2: Assets by Tax Bucket -->
+      <div class="acc-item rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 overflow-hidden" data-acc="assets">
+        <button type="button" onclick="toggleAcc('assets')" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">2. Assets & Savings</span>
+          <span id="side-total-assets" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums ml-auto mr-2">$950K</span>
+          <svg class="acc-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="acc-body px-3.5 pb-3.5 space-y-2.5 text-xs">
+          <div>
+            <label for="taxableBalance" class="block text-slate-500 mb-0.5">Taxable Brokerage ($)</label>
+            <input type="number" id="taxableBalance" value="350000" step="10000" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-500 mb-0.5">
+              <label for="taxableBasisPct" title="Portion of brokerage already paid tax on (principal)">% Already Taxed (Basis)</label>
+              <span class="font-semibold tabular-nums"><span id="val-taxableBasisPct">65</span>%</span>
             </div>
-
-            <!-- Target Retirement Age -->
+            <input type="range" id="taxableBasisPct" min="10" max="100" step="5" value="65" class="w-full" />
+          </div>
+          <div>
+            <label for="preTaxBalance" class="block text-slate-500 mb-0.5">Pre-Tax 401(k) / Trad IRA ($)</label>
+            <input type="number" id="preTaxBalance" value="450000" step="10000" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="rothBalance" class="block text-slate-500 mb-0.5">Roth IRA / Roth 401(k) ($)</label>
+            <input type="number" id="rothBalance" value="150000" step="10000" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
             <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="retireAge" class="text-slate-600 dark:text-slate-400">Target Early Retirement Age</label>
-                <span class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums"><span id="val-retireAge">52</span> yrs</span>
-              </div>
-              <input type="range" id="retireAge" min="30" max="75" value="52" class="w-full" />
+              <label for="taxableContrib" class="block text-[10px] text-slate-500 mb-0.5">Save Taxable/yr</label>
+              <input type="number" id="taxableContrib" value="30000" step="2500" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
             </div>
-
-            <!-- Plan End / Life Expectancy Age -->
             <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="endAge" class="text-slate-600 dark:text-slate-400">Plan Horizon / Life Expectancy</label>
-                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-endAge">92</span> yrs</span>
-              </div>
-              <input type="range" id="endAge" min="75" max="105" value="92" class="w-full" />
+              <label for="retirementContrib" class="block text-[10px] text-slate-500 mb-0.5">Save 401k/Roth</label>
+              <input type="number" id="retirementContrib" value="30500" step="2500" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
             </div>
           </div>
-        </section>
+        </div>
+      </div>
 
-        <!-- Card 2: Current Assets by Tax Bucket -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-              2. Assets by Tax Bucket
-            </h2>
-            <span id="total-current-assets" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-transparent dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full tabular-nums">
-              $950,000
-            </span>
+      <!-- Accordion 3: Spending Smile -->
+      <div class="acc-item rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 overflow-hidden" data-acc="spending">
+        <button type="button" onclick="toggleAcc('spending')" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">3. Spending Smile</span>
+          <svg class="acc-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="acc-body px-3.5 pb-3.5 space-y-2.5 text-xs">
+          <div>
+            <label for="spendGoGo" class="block text-emerald-700 dark:text-emerald-400 font-semibold mb-0.5">Go-Go (Retire–64) $/yr</label>
+            <input type="number" id="spendGoGo" value="85000" step="2500" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">CPA sequencing prioritizes penalty-free buckets before age 59½.</p>
+          <div>
+            <label for="acaHealthcareAnnual" class="block text-slate-500 mb-0.5">Pre-Medicare Healthcare (&lt;65) $/yr</label>
+            <input type="number" id="acaHealthcareAnnual" value="12000" step="1000" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="spendSlowGo" class="block text-sky-700 dark:text-sky-400 font-semibold mb-0.5">Slow-Go (65–79) $/yr</label>
+            <input type="number" id="spendSlowGo" value="75000" step="2500" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="spendNoGo" class="block text-slate-600 dark:text-slate-300 font-semibold mb-0.5">No-Go (80+) $/yr</label>
+            <input type="number" id="spendNoGo" value="60000" step="2500" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+          </div>
+        </div>
+      </div>
 
-          <div class="space-y-3.5">
-            <!-- Taxable Brokerage -->
+      <!-- Accordion 4: Tax, SS & Returns -->
+      <div class="acc-item rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 overflow-hidden" data-acc="tax">
+        <button type="button" onclick="toggleAcc('tax')" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">4. Tax, SS & Returns</span>
+          <svg class="acc-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="acc-body px-3.5 pb-3.5 space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <div class="flex justify-between items-center text-xs mb-1">
-                <label for="taxableBalance" class="font-medium text-slate-700 dark:text-slate-300">Taxable Brokerage & Cash</label>
-                <span class="text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/70 px-1.5 py-0.5 rounded">Bridge / LTCG</span>
-              </div>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
-                <input type="number" id="taxableBalance" value="350000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
-              </div>
-              <!-- Taxable Cost Basis % Slider -->
-              <div class="mt-2">
-                <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">
-                  <label for="taxableBasisPct" title="Portion of your taxable brokerage that is original principal (tax-free return of basis)">Taxable Principal Basis %</label>
-                  <span class="font-semibold text-sky-700 dark:text-sky-400 tabular-nums"><span id="val-taxableBasisPct">65</span>% basis / <span id="val-taxableGainPct">35</span>% gain</span>
-                </div>
-                <input type="range" id="taxableBasisPct" min="10" max="100" step="5" value="65" class="w-full" />
-              </div>
+              <label for="filingStatus" class="block text-slate-500 mb-0.5">Filing Status</label>
+              <select id="filingStatus" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold">
+                <option value="mfj" selected>MFJ</option>
+                <option value="single">Single</option>
+              </select>
             </div>
-
-            <!-- Pre-Tax 401k / IRA -->
             <div>
-              <div class="flex justify-between items-center text-xs mb-1">
-                <label for="preTaxBalance" class="font-medium text-slate-700 dark:text-slate-300">Pre-Tax (401k / Trad IRA)</label>
-                <span class="text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-1.5 py-0.5 rounded">59½ / 72(t) / Ladder</span>
-              </div>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
-                <input type="number" id="preTaxBalance" value="450000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
-              </div>
+              <label for="stateTaxRate" class="block text-slate-500 mb-0.5">State Tax: <span id="val-stateTaxRate">0.0</span>%</label>
+              <input type="range" id="stateTaxRate" min="0" max="13" step="0.5" value="0" class="w-full mt-2" />
             </div>
-
-            <!-- Roth Accounts -->
+          </div>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <div class="flex justify-between items-center text-xs mb-1">
-                <label for="rothBalance" class="font-medium text-slate-700 dark:text-slate-300">Roth (Roth IRA / Roth 401k)</label>
-                <span class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded">Tax-Free / Basis Free</span>
-              </div>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 text-sm">$</span>
-                <input type="number" id="rothBalance" value="150000" step="10000" min="0"
-                  class="w-full pl-7 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
-              </div>
+              <label for="ssMonthlyFRA" class="block text-slate-500 mb-0.5">SS @ 67 ($/mo)</label>
+              <input type="number" id="ssMonthlyFRA" value="2400" step="100" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold tabular-nums" />
+            </div>
+            <div>
+              <label for="ssAge" class="block text-slate-500 mb-0.5">Claim Age: <span id="val-ssAge">67</span></label>
+              <input type="range" id="ssAge" min="62" max="70" value="67" class="w-full mt-2" />
             </div>
           </div>
-
-          <!-- Annual Pre-Retirement Contributions -->
-          <div class="mt-4 pt-4 border-t border-stone-200 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual Savings (Until Retirement)</span>
-              <span id="total-annual-savings" class="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">$60,500/yr</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="taxableContrib" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Taxable Brokerage</label>
-                <div class="relative">
-                  <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
-                  <input type="number" id="taxableContrib" value="30000" step="2500" min="0"
-                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
-                </div>
-              </div>
-              <div>
-                <label for="retirementContrib" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">401k / IRA + Roth</label>
-                <div class="relative">
-                  <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
-                  <input type="number" id="retirementContrib" value="30500" step="2500" min="0"
-                    class="w-full pl-6 pr-2 py-1.5 text-xs font-semibold text-slate-900 dark:text-white bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-800 tabular-nums" />
-                </div>
-              </div>
-            </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer">
+            <input type="checkbox" id="enableRothLadder" checked class="rounded text-emerald-600" />
+            <span class="font-semibold text-slate-700 dark:text-slate-200">5-Yr Roth Conversion Ladder</span>
+          </label>
+          <select id="rothLadderCeiling" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-semibold">
+            <option value="0">Fill 0% (Standard Deduction)</option>
+            <option value="12" selected>Fill up to 12% Bracket</option>
+            <option value="22">Fill up to 22% Bracket</option>
+          </select>
+          <div class="pt-1">
+            <div class="flex justify-between mb-1"><label for="nominalReturn" class="text-slate-500">Expected Return</label><span class="font-bold tabular-nums"><span id="val-nominalReturn">7.5</span>%</span></div>
+            <input type="range" id="nominalReturn" min="3" max="11" step="0.1" value="7.5" class="w-full" />
           </div>
-        </section>
-
-        <!-- Card 3: Age-Adjusted Spending Phases ("Spending Smile") -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400"></span>
-              3. Variable Spending Phases
-            </h2>
-            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 px-2 py-0.5 rounded">Today's $</span>
+          <div>
+            <div class="flex justify-between mb-1"><label for="inflationRate" class="text-slate-500">Inflation</label><span class="font-bold tabular-nums"><span id="val-inflationRate">2.5</span>%</span></div>
+            <input type="range" id="inflationRate" min="1" max="6" step="0.1" value="2.5" class="w-full" />
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Models peak active years stepping down as discretionary travel slows & Medicare starts at 65.</p>
+        </div>
+      </div>
 
-          <!-- Target Legacy Balance & Auto-Solve Spending Smile -->
-          <div class="mb-4 p-3 rounded-xl bg-slate-900 dark:bg-slate-850 text-white border border-slate-700/80 shadow-inner">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <label for="targetLegacyBalance" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                Auto-Solve for Target Legacy
-              </label>
-              <span class="text-[10px] text-slate-400">Today's $</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="relative flex-1">
-                <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
-                <input type="number" id="targetLegacyBalance" value="100000" step="25000" min="0"
-                  class="w-full pl-6 pr-2 py-1.5 text-xs font-bold text-white bg-slate-800 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
-              </div>
-              <button type="button" onclick="autoSolveSpendingSmile()"
-                class="px-3 py-1.5 text-[11px] font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-300 rounded-lg shadow-sm transition shrink-0">
-                Solve Spending
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">
-              Predicts the max sustainable <strong>Go-Go (100%) / Slow-Go (88%) / No-Go (71%)</strong> annual budgets that leave your target balance at age <span class="kpi-end-age">92</span>.
+      <!-- Accordion 5: One-Time Milestones -->
+      <div class="acc-item rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/60 overflow-hidden" data-acc="milestones">
+        <button type="button" onclick="toggleAcc('milestones')" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">5. One-Time Expenses</span>
+          <svg class="acc-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="acc-body px-3.5 pb-3.5 space-y-2 text-xs">
+          <button type="button" onclick="addMilestoneRow()" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">+ Add College / Trip / Lump Sum</button>
+          <div id="milestones-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: EXECUTIVE STORY CANVAS -->
+    <main class="flex-1 p-4 sm:p-6 flex flex-col gap-4 min-w-0">
+
+      <!-- HERO VERDICT CARD -->
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div>
+            <h1 id="hero-verdict" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              You're on track to retire at <span class="text-emerald-600 dark:text-emerald-400">52</span>
+            </h1>
+            <p id="hero-subline" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Estimated ending balance of <strong class="text-slate-800 dark:text-slate-200">$0</strong> at age 92 in today's dollars.
             </p>
           </div>
-
-          <div class="space-y-3.5">
-            <!-- Phase 1: Go-Go -->
-            <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
-              <div class="flex justify-between items-center mb-1">
-                <label for="spendGoGo" class="text-xs font-bold text-emerald-950 dark:text-emerald-200">Phase 1: Peak "Go-Go" Years</label>
-                <span id="label-gogo-ages" class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full">Ages 52–64</span>
-              </div>
-              <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/75 mb-2">Core living + active travel (before pre-Medicare ACA premium below)</p>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-emerald-700 dark:text-emerald-400 text-sm font-medium">$</span>
-                <input type="number" id="spendGoGo" value="85000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-emerald-300 dark:border-emerald-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
-                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
-              </div>
-              <!-- Pre-Medicare ACA Healthcare Premium Bridge -->
-              <div class="mt-2.5 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/50">
-                <div class="flex justify-between items-center text-[11px] mb-1">
-                  <label for="acaHealthcareAnnual" class="font-semibold text-emerald-900 dark:text-emerald-200" title="Annual out-of-pocket ACA Marketplace premiums active from Retirement Age until Medicare at Age 65">Pre-Medicare Healthcare (Age &lt;65)</label>
-                  <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Stops at 65</span>
-                </div>
-                <div class="relative">
-                  <span class="absolute inset-y-0 left-2.5 flex items-center text-emerald-700 dark:text-emerald-400 text-xs">$</span>
-                  <input type="number" id="acaHealthcareAnnual" value="12000" step="1000" min="0"
-                    class="w-full pl-6 pr-10 py-1 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-emerald-300 dark:border-emerald-700/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
-                  <span class="absolute inset-y-0 right-2.5 flex items-center text-[10px] text-slate-400">/yr</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Phase 2: Slow-Go -->
-            <div class="p-3 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/50">
-              <div class="flex justify-between items-center mb-1">
-                <label for="spendSlowGo" class="text-xs font-bold text-sky-950 dark:text-sky-200">Phase 2: Mid "Slow-Go" Years</label>
-                <span id="label-slowgo-ages" class="text-[11px] font-semibold text-sky-800 dark:text-sky-300 bg-sky-100 dark:bg-sky-900/60 px-2 py-0.5 rounded-full">Ages 65–79</span>
-              </div>
-              <p class="text-[11px] text-sky-800/80 dark:text-sky-300/75 mb-2">Medicare begins at 65; travel & discretionary spending moderate</p>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-sky-700 dark:text-sky-400 text-sm font-medium">$</span>
-                <input type="number" id="spendSlowGo" value="75000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-sky-300 dark:border-sky-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-600 tabular-nums" />
-                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
-              </div>
-            </div>
-
-            <!-- Phase 3: No-Go -->
-            <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-850/80 border border-stone-200 dark:border-slate-700/80">
-              <div class="flex justify-between items-center mb-1">
-                <label for="spendNoGo" class="text-xs font-bold text-slate-800 dark:text-slate-200">Phase 3: Late "No-Go" Years</label>
-                <span id="label-nogo-ages" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-stone-200/80 dark:bg-slate-700 px-2 py-0.5 rounded-full">Ages 80–92</span>
-              </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Quiet lifestyle with core living & routine care buffer</p>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-3 flex items-center text-slate-500 dark:text-slate-400 text-sm font-medium">$</span>
-                <input type="number" id="spendNoGo" value="60000" step="2500" min="10000"
-                  class="w-full pl-7 pr-12 py-1.5 text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-stone-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-600 tabular-nums" />
-                <span class="absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">/yr</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Card 4: Social Security, Returns & Tax Assumptions -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-4">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            4. Social Security & CPA Tax Strategy
-          </h2>
-
-          <div class="space-y-4">
-            <!-- Filing Status & State Income Tax -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-stone-50 dark:bg-slate-850/80 border border-stone-200/90 dark:border-slate-700/80">
-              <div>
-                <label for="filingStatus" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">2026 Tax Filing Status</label>
-                <select id="filingStatus" class="w-full py-1.5 px-2.5 text-xs font-semibold text-slate-900 dark:text-white bg-white dark:bg-slate-800 border border-stone-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                  <option value="mfj" selected>Married Filing Jointly</option>
-                  <option value="single">Single Filer</option>
-                </select>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] font-semibold mb-1">
-                  <label for="stateTaxRate" class="text-slate-600 dark:text-slate-300">State Income Tax</label>
-                  <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-stateTaxRate">0.0</span>%</span>
-                </div>
-                <input type="range" id="stateTaxRate" min="0" max="13.0" step="0.5" value="0.0" class="w-full mt-2" />
-              </div>
-            </div>
-
-            <!-- Social Security Monthly Benefit at FRA (67) & Claiming Age -->
-            <div class="p-3 rounded-xl bg-teal-50/50 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="ssMonthlyFRA" class="block text-[11px] font-semibold text-teal-950 dark:text-teal-200 mb-1">Est. Monthly SS at FRA (67)</label>
-                  <div class="relative">
-                    <span class="absolute inset-y-0 left-2.5 flex items-center text-teal-700 dark:text-teal-400 text-xs">$</span>
-                    <input type="number" id="ssMonthlyFRA" value="2400" step="100" min="0"
-                      class="w-full pl-6 pr-8 py-1.5 text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-850 border border-teal-300 dark:border-teal-700/70 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 tabular-nums" />
-                    <span class="absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400">/mo</span>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-[11px] font-semibold mb-1">
-                    <label for="ssAge" class="text-teal-950 dark:text-teal-200">SS Claim Age</label>
-                    <span class="font-bold text-teal-800 dark:text-teal-300 tabular-nums"><span id="val-ssAge">67</span> (<span id="val-ssAdjFactor">100%</span>)</span>
-                  </div>
-                  <input type="range" id="ssAge" min="62" max="70" value="67" class="w-full mt-2" />
-                </div>
-              </div>
-              <div class="mt-2 flex items-center justify-between text-[11px] text-teal-900/80 dark:text-teal-300/80">
-                <span>Adjusted Annual Benefit (Today's $):</span>
-                <span id="val-ssAdjustedAnnual" class="font-bold text-teal-900 dark:text-teal-200 tabular-nums">$28,800/yr</span>
-              </div>
-            </div>
-
-            <!-- Interactive 5-Year Roth Conversion Ladder Optimizer -->
-            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <label for="enableRothLadder" class="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="enableRothLadder" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-amber-400" />
-                    5-Yr Roth Conversion Ladder
-                  </label>
-                  <p class="text-[11px] text-amber-900/80 dark:text-amber-300/75 mt-0.5">Converts Pre-Tax to Roth in low-income years pre-RMD; seasons in 5 yrs for penalty-free access.</p>
-                </div>
-              </div>
-              <div id="roth-ladder-controls" class="mt-2.5 pt-2 border-t border-amber-200/80 dark:border-amber-800/50">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-amber-950 dark:text-amber-200 mb-1">
-                  <label for="rothLadderCeiling">Fill Federal Bracket Up To:</label>
-                  <select id="rothLadderCeiling" class="py-1 px-2 text-xs font-bold text-amber-950 dark:text-white bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700/70 rounded-lg focus:outline-none">
-                    <option value="0">0% (Standard Deduction Only)</option>
-                    <option value="12" selected>12% Bracket Ceiling</option>
-                    <option value="22">22% Bracket Ceiling</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Nominal Return -->
-            <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="nominalReturn" class="text-slate-600 dark:text-slate-400">Expected Nominal Portfolio Return</label>
-                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-nominalReturn">7.5</span>%</span>
-              </div>
-              <input type="range" id="nominalReturn" min="3.0" max="11.0" step="0.1" value="7.5" class="w-full" />
-            </div>
-
-            <!-- Inflation Rate -->
-            <div>
-              <div class="flex justify-between text-xs font-medium mb-1">
-                <label for="inflationRate" class="text-slate-600 dark:text-slate-400">Long-Term U.S. Inflation Rate</label>
-                <span class="font-bold text-slate-900 dark:text-white tabular-nums"><span id="val-inflationRate">2.5</span>%</span>
-              </div>
-              <input type="range" id="inflationRate" min="1.0" max="6.0" step="0.1" value="2.5" class="w-full" />
-            </div>
-          </div>
-        </section>
-
-        <!-- Card 5: One-Time & Lump-Sum Milestones -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 p-5 transition-colors">
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-              5. One-Time & Lump-Sum Expenses
-            </h2>
-            <button type="button" onclick="addMilestoneRow()" class="px-2.5 py-1 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition flex items-center gap-1">
-              <span>+ Add Item</span>
-            </button>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3.5">Add college tuition, bucket-list trips, roof/auto replacements (Today's $, inflation-indexed).</p>
-
-          <div id="milestones-list" class="space-y-2.5">
-            <!-- Populated dynamically by JS -->
-          </div>
-
-          <div id="milestones-empty" class="hidden text-center py-4 px-3 rounded-xl bg-stone-50 dark:bg-slate-850/60 border border-dashed border-stone-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
-            No one-time expenses added. Click <strong>+ Add Item</strong> to model college years, big trips, or lump sums.
-          </div>
-
-          <div class="mt-3 pt-2.5 border-t border-stone-200 dark:border-slate-800 flex items-center justify-between text-xs">
-            <span class="text-slate-500 dark:text-slate-400 font-medium">Total Lump-Sum Outflows (Today's $):</span>
-            <span id="total-milestones-cost" class="font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">$0</span>
-          </div>
-        </section>
-      </aside>
-
-      <!-- RIGHT COLUMN: KPIs, CPA Diagnostics, Charts & Ledger (8 cols on desktop) -->
-      <div class="lg:col-span-8 space-y-6">
-
-        <!-- Top 4 KPI Summary Cards -->
-        <div id="v2-kpis" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <!-- KPI 1: Nest Egg at Retirement -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nest Egg at Age <span class="kpi-retire-age">52</span></span>
-              <div id="kpi-retire-nestegg" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">$2,485,000</div>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-500 dark:text-slate-400">Initial WR (Go-Go):</span>
-              <span id="kpi-initial-wr" class="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">3.82%</span>
-            </div>
-          </div>
-
-          <!-- KPI 2: Ending Portfolio at Horizon -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Balance at Age <span class="kpi-end-age">92</span></span>
-                <span id="kpi-plan-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
-                  100% Funded
-                </span>
-              </div>
-              <div id="kpi-end-balance" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">$4,120,000</div>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-500 dark:text-slate-400">Real Return (Net Inf):</span>
-              <span id="kpi-real-return" class="font-bold text-slate-700 dark:text-slate-300 tabular-nums">+4.88% / yr</span>
-            </div>
-          </div>
-
-          <!-- KPI 3: Age 59.5 Bridge & RMD Age -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Age 59½ Bridge</span>
-                <span id="kpi-bridge-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
-                  Bridge Covered
-                </span>
-              </div>
-              <div id="kpi-bridge-metric" class="text-lg font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">$1,085,000 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">liquid</span></div>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-500 dark:text-slate-400">SECURE 2.0 RMD Start:</span>
-              <span id="kpi-rmd-age" class="font-bold text-amber-700 dark:text-amber-400 tabular-nums">Age 75</span>
-            </div>
-          </div>
-
-          <!-- KPI 4: Lifetime Effective Tax Rate & Tax Drag -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/90 dark:border-slate-800 flex flex-col justify-between transition-colors">
-            <div>
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Effective Tax Rate</span>
-                <span id="kpi-roth-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
-                  Ladder Active
-                </span>
-              </div>
-              <div id="kpi-effective-tax" class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">6.4%</div>
-            </div>
-            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <span class="text-slate-500 dark:text-slate-400">Avg Annual Tax Drag:</span>
-              <span id="kpi-annual-tax-drag" class="font-bold text-amber-700 dark:text-amber-400 tabular-nums">$5,240/yr</span>
-            </div>
+          <!-- Concise Status Pills -->
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span id="pill-status" class="px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">● Funded</span>
+            <span id="pill-bridge" class="px-3 py-1.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">Bridge OK</span>
+            <span id="pill-rmd" class="px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Required Withdrawals: Age 75</span>
+            <span id="pill-tax" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Eff. Tax: 0.0%</span>
           </div>
         </div>
 
-        <!-- Senior CPA Review & Tax Audit Findings Panel (Collapsible) -->
-        <section class="bg-slate-900 dark:bg-slate-900/95 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Senior CPA Review & Tax Audit Findings</h2>
+        <!-- VISUAL AGE TIMELINE RIBBON -->
+        <div id="timeline-ribbon" class="mt-4 h-7 rounded-xl overflow-hidden flex text-[10px] font-bold text-white shadow-inner">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- UNIFIED INTERACTIVE CHART STAGE -->
+      <section class="flex-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+            <button type="button" data-ctab="portfolio" onclick="setChartTab('portfolio')" class="chart-tab active px-3 py-1.5 rounded-lg transition">Portfolio by Bucket</button>
+            <button type="button" data-ctab="cashflow" onclick="setChartTab('cashflow')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Cash Flow & Smile</button>
+            <button type="button" data-ctab="tax" onclick="setChartTab('tax')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Tax & RMD Drag</button>
+          </div>
+          <span id="chart-legend-note" class="text-[11px] text-slate-400">Taxable · Pre-Tax · Roth</span>
+        </div>
+
+        <div class="relative w-full h-[320px] sm:h-[360px]">
+          <canvas id="mainChart"></canvas>
+        </div>
+      </section>
+
+      <!-- FLOATING "WHAT-IF" DOCK -->
+      <section class="rounded-2xl bg-slate-900 dark:bg-slate-850 text-white border border-slate-800 p-4 shadow-lg">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-3">
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>Retire Age</span>
+              <span class="font-bold text-white tabular-nums"><span id="dock-val-retire">52</span></span>
             </div>
-            <button type="button" id="toggle-audit-btn" onclick="toggleAuditPanel()" class="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-850 hover:bg-slate-800 rounded-lg border border-slate-700 transition">
-              Collapse Findings
+            <input type="range" id="dock-retire" min="30" max="75" value="52" class="w-full" />
+          </div>
+
+          <div class="md:col-span-3">
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>Go-Go Spend</span>
+              <span class="font-bold text-emerald-300 tabular-nums" id="dock-val-spend">$85,000/yr</span>
+            </div>
+            <input type="range" id="dock-spend" min="30000" max="250000" step="2500" value="85000" class="w-full" />
+          </div>
+
+          <div class="md:col-span-2">
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>Return</span>
+              <span class="font-bold text-white tabular-nums"><span id="dock-val-return">7.5</span>%</span>
+            </div>
+            <input type="range" id="dock-return" min="3" max="11" step="0.1" value="7.5" class="w-full" />
+          </div>
+
+          <div class="md:col-span-4 flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
+              <input type="number" id="targetLegacyBalance" value="100000" step="25000" min="0" title="Target Legacy Balance at Horizon"
+                class="w-full pl-6 pr-2 py-2 text-xs font-bold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+            </div>
+            <button type="button" onclick="autoSolveSpendingSmile()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap transition shadow-sm">
+              ⚡ Solve Legacy
             </button>
           </div>
-          <div id="cpa-insights-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <!-- Populated dynamically by JS -->
-          </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Chart 1: Portfolio Trajectory by Tax Bucket -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-stone-200/90 dark:border-slate-800 transition-colors">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Portfolio Trajectory by Tax Bucket</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Taxable Brokerage vs. Pre-Tax (401k/IRA) vs. Roth across retirement milestones</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span> Taxable</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Pre-Tax</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Roth</span>
-            </div>
-          </div>
-          <div class="relative w-full h-[310px] sm:h-[340px]">
-            <canvas id="portfolioChart"></canvas>
-          </div>
-        </section>
-
-        <!-- Chart 2: Variable Spending Smile & Funding Sources -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-stone-200/90 dark:border-slate-800 transition-colors">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Retirement Spending Smile & Cash Flow Sources</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Age-adjusted spending (Go-Go → Slow-Go → No-Go) funded by Portfolio Withdrawals & Social Security</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-800 dark:bg-slate-400 inline-block"></span> Portfolio Draw (Net)</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-500 inline-block"></span> Social Security</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Tax Paid</span>
-              <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Total Living + Lump-Sum Need</span>
-            </div>
-          </div>
-          <div class="relative w-full h-[290px] sm:h-[320px]">
-            <canvas id="cashFlowChart"></canvas>
-          </div>
-        </section>
-
-        <!-- Year-by-Year CPA Projection Ledger (Collapsible) -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-stone-200/90 dark:border-slate-800 overflow-hidden transition-colors">
-          <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200 dark:border-slate-800">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Year-by-Year CPA Tax & Distribution Ledger</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Includes gross-ups, IRC §401(a)(9) RMDs, Roth conversions & effective tax (<span id="ledger-dollar-label">Today's Dollars</span>)</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 rounded-xl transition flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Export CSV
-              </button>
-              <button type="button" id="toggle-ledger-btn" onclick="toggleLedger()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 rounded-xl transition">
-                Collapse Table
-              </button>
-            </div>
-          </div>
-          <div id="ledger-container" class="w-full overflow-x-auto max-h-[480px] custom-scrollbar">
-            <table id="ledger-table" class="w-full text-left border-collapse text-[10px] leading-tight tabular-nums">
-              <thead class="bg-stone-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-semibold sticky top-0 z-10 border-b border-stone-200 dark:border-slate-800">
-                <tr>
-                  <th class="py-1.5 px-1 whitespace-nowrap">Year</th>
-                  <th class="py-1.5 px-1 whitespace-nowrap">Age</th>
-                  <th class="py-1.5 px-1 whitespace-nowrap">Phase</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Living</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">1-Time</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">ACA</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">SS</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Net Flow</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">RMD</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Roth Conv.</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Est. Tax</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Taxable</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Pre-Tax</th>
-                  <th class="py-1.5 px-1 text-right whitespace-nowrap">Roth</th>
-                  <th class="py-1.5 px-1.5 text-right whitespace-nowrap">Total</th>
-                </tr>
-              </thead>
-              <tbody id="ledger-tbody" class="divide-y divide-stone-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Disclaimer Footer -->
-        <footer class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed px-1 pb-6">
-          <strong>Senior CPA Technical Methodology:</strong> Models 2026 inflation-indexed U.S. federal progressive ordinary income brackets, standard deductions ($16,100 Single / $32,200 MFJ in 2026 base dollars), 0%/15%/20% LTCG stacking, IRS provisional income Social Security taxability (up to 85%), SECURE 2.0 RMD starting age (73 for birth years 1951–1959; 75 for birth years 1960+ based on 2026 reference year) with IRS Uniform Lifetime Table divisors, and 5-year Roth conversion ladder seasoning. For educational planning; consult a licensed CPA for personalized tax return projections.
-        </footer>
-      </div>
-    </div>
-  </main>
-
-  <!-- Toast Notification for CSV / JSON Export & Cache Events -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700">
-    CSV schedule downloaded.
+      <!-- COMPACT LEDGER DISCOVERY STRIP -->
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Year-by-Year CPA Ledger
+          </span>
+          <span id="ledger-strip-summary" class="text-slate-500 dark:text-slate-400 tabular-nums">
+            Ages 38–92 · Ready to inspect
+          </span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="exportLedgerCSV()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Export CSV
+          </button>
+          <button type="button" onclick="openCpaDrawer('ledger')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white transition">
+            Open Full Ledger →
+          </button>
+        </div>
+      </section>
+    </main>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- 3. SLIDE-OVER CPA PROOF & LEDGER DRAWER                               -->
+  <!-- ===================================================================== -->
+  <div id="drawer-backdrop" onclick="closeCpaDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40"></div>
+  <aside id="cpa-drawer" class="fixed top-0 right-0 h-full w-full max-w-4xl bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 z-50 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Senior CPA Tax Audit & Year-by-Year Ledger</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">2026 Federal/State tax engine, SECURE 2.0 RMDs & ACA/IRMAA cliff alerts</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Export CSV</button>
+        <button type="button" onclick="closeCpaDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white transition">✕</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div id="drawer-audit-section">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">CPA Tax Audit Findings</h3>
+        <div id="cpa-insights-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <div id="drawer-ledger-section">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Year-by-Year Ledger</h3>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px] tabular-nums">
+            <thead class="bg-slate-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="py-2 px-2">Year</th>
+                <th class="py-2 px-2">Age</th>
+                <th class="py-2 px-2">Phase</th>
+                <th class="py-2 px-2 text-right">Living</th>
+                <th class="py-2 px-2 text-right">1-Time</th>
+                <th class="py-2 px-2 text-right">SS</th>
+                <th class="py-2 px-2 text-right">RMD</th>
+                <th class="py-2 px-2 text-right">Roth Conv.</th>
+                <th class="py-2 px-2 text-right">Est. Tax</th>
+                <th class="py-2 px-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+
   <script>
-    // =========================================================================
-    // GLOBAL STATE, CONSTANTS & 2026 CPA TAX PARAMETERS
-    // =========================================================================
     const CURRENT_CALENDAR_YEAR = 2026;
     const STORAGE_KEY = 'us_early_retirement_cpa_plan_v1';
-
     const PLAN_FIELD_IDS = [
       'currentAge', 'retireAge', 'endAge',
       'taxableBalance', 'taxableBasisPct', 'preTaxBalance', 'rothBalance',
       'taxableContrib', 'retirementContrib',
       'spendGoGo', 'acaHealthcareAnnual', 'spendSlowGo', 'spendNoGo', 'targetLegacyBalance',
       'filingStatus', 'stateTaxRate', 'ssMonthlyFRA', 'ssAge',
-      'enableRothLadder', 'rothLadderCeiling',
-      'nominalReturn', 'inflationRate'
+      'enableRothLadder', 'rothLadderCeiling', 'nominalReturn', 'inflationRate'
     ];
 
     let isRealDollars = true;
     let isDarkMode = false;
-    let layoutMode = 'v1';
-    let v2ActiveTab = 'overview';
-    let activePresetKey = 'balanced';
-    let isAuditOpen = true;
-    let isLedgerOpen = true;
+    let activeChartTab = 'portfolio';
     let oneTimeMilestones = [];
     let latestSchedule = [];
-    let portfolioChartInstance = null;
-    let cashFlowChartInstance = null;
+    let mainChartInstance = null;
 
-    // Simplified 2026 inflation-indexed U.S. federal tax parameters
     const TAX_PARAMS_2026 = {
-      mfj: {
-        stdDeduction: 32200,
-        ordinaryBrackets: [
-          { limit: 24800, rate: 0.10 },
-          { limit: 100800, rate: 0.12 },
-          { limit: 211400, rate: 0.22 },
-          { limit: 403550, rate: 0.24 },
-          { limit: 512450, rate: 0.32 },
-          { limit: 768700, rate: 0.35 },
-          { limit: Infinity, rate: 0.37 }
-        ],
-        ltcgZeroLimit: 98900,
-        aca400FPL: 84600,
-        irmaaStartMAGI: 218000
-      },
-      single: {
-        stdDeduction: 16100,
-        ordinaryBrackets: [
-          { limit: 12400, rate: 0.10 },
-          { limit: 50400, rate: 0.12 },
-          { limit: 105700, rate: 0.22 },
-          { limit: 201775, rate: 0.24 },
-          { limit: 256225, rate: 0.32 },
-          { limit: 640600, rate: 0.35 },
-          { limit: Infinity, rate: 0.37 }
-        ],
-        ltcgZeroLimit: 49450,
-        aca400FPL: 62600,
-        irmaaStartMAGI: 109000
-      }
+      mfj: { stdDeduction: 32200, ordinaryBrackets: [{ limit: 24800, rate: 0.10 }, { limit: 100800, rate: 0.12 }, { limit: 211400, rate: 0.22 }, { limit: 403550, rate: 0.24 }, { limit: 512450, rate: 0.32 }, { limit: 768700, rate: 0.35 }, { limit: Infinity, rate: 0.37 }], ltcgZeroLimit: 98900, aca400FPL: 84600, irmaaStartMAGI: 218000 },
+      single: { stdDeduction: 16100, ordinaryBrackets: [{ limit: 12400, rate: 0.10 }, { limit: 50400, rate: 0.12 }, { limit: 105700, rate: 0.22 }, { limit: 201775, rate: 0.24 }, { limit: 256225, rate: 0.32 }, { limit: 640600, rate: 0.35 }, { limit: Infinity, rate: 0.37 }], ltcgZeroLimit: 49450, aca400FPL: 62600, irmaaStartMAGI: 109000 }
     };
-
-    // IRS Uniform Lifetime Table (SECURE 2.0 divisors)
     const IRS_UNIFORM_LIFETIME_TABLE = {
       72: 27.4, 73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0, 79: 21.1,
       80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7, 84: 16.8, 85: 16.0, 86: 15.2, 87: 14.4,
       88: 13.7, 89: 12.9, 90: 12.2, 91: 11.5, 92: 10.8, 93: 10.1, 94: 9.5, 95: 8.9,
-      96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4, 101: 6.0, 102: 5.6, 103: 5.2,
-      104: 4.9, 105: 4.6
+      96: 8.4, 97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4, 101: 6.0, 102: 5.6, 103: 5.2, 104: 4.9, 105: 4.6
     };
-
-    // Preset FIRE Scenarios
     const PRESETS = {
-      aggressive: {
-        currentAge: 32, retireAge: 45, endAge: 92,
-        taxableBalance: 400000, taxableBasisPct: 70, preTaxBalance: 350000, rothBalance: 150000,
-        taxableContrib: 45000, retirementContrib: 30500,
-        spendGoGo: 70000, acaHealthcareAnnual: 14000, spendSlowGo: 62000, spendNoGo: 50000,
-        targetLegacyBalance: 100000,
-        filingStatus: 'single', stateTaxRate: 0.0, ssMonthlyFRA: 2000, ssAge: 67,
-        enableRothLadder: true, rothLadderCeiling: '12',
-        nominalReturn: 7.5, inflationRate: 2.5,
-        milestones: []
-      },
-      balanced: {
-        currentAge: 38, retireAge: 52, endAge: 92,
-        taxableBalance: 350000, taxableBasisPct: 65, preTaxBalance: 450000, rothBalance: 150000,
-        taxableContrib: 30000, retirementContrib: 30500,
-        spendGoGo: 85000, acaHealthcareAnnual: 12000, spendSlowGo: 75000, spendNoGo: 60000,
-        targetLegacyBalance: 100000,
-        filingStatus: 'mfj', stateTaxRate: 0.0, ssMonthlyFRA: 2400, ssAge: 67,
-        enableRothLadder: true, rothLadderCeiling: '12',
-        nominalReturn: 7.5, inflationRate: 2.5,
-        milestones: []
-      },
-      fat: {
-        currentAge: 42, retireAge: 55, endAge: 92,
-        taxableBalance: 900000, taxableBasisPct: 60, preTaxBalance: 1100000, rothBalance: 300000,
-        taxableContrib: 60000, retirementContrib: 40000,
-        spendGoGo: 140000, acaHealthcareAnnual: 16000, spendSlowGo: 120000, spendNoGo: 95000,
-        targetLegacyBalance: 250000,
-        filingStatus: 'mfj', stateTaxRate: 4.0, ssMonthlyFRA: 3200, ssAge: 67,
-        enableRothLadder: true, rothLadderCeiling: '22',
-        nominalReturn: 7.5, inflationRate: 2.5,
-        milestones: []
-      }
+      aggressive: { currentAge: 32, retireAge: 45, endAge: 92, taxableBalance: 400000, taxableBasisPct: 70, preTaxBalance: 350000, rothBalance: 150000, taxableContrib: 45000, retirementContrib: 30500, spendGoGo: 70000, acaHealthcareAnnual: 14000, spendSlowGo: 62000, spendNoGo: 50000, targetLegacyBalance: 100000, filingStatus: 'single', stateTaxRate: 0, ssMonthlyFRA: 2000, ssAge: 67, enableRothLadder: true, rothLadderCeiling: '12', nominalReturn: 7.5, inflationRate: 2.5, milestones: [] },
+      balanced: { currentAge: 38, retireAge: 52, endAge: 92, taxableBalance: 350000, taxableBasisPct: 65, preTaxBalance: 450000, rothBalance: 150000, taxableContrib: 30000, retirementContrib: 30500, spendGoGo: 85000, acaHealthcareAnnual: 12000, spendSlowGo: 75000, spendNoGo: 60000, targetLegacyBalance: 100000, filingStatus: 'mfj', stateTaxRate: 0, ssMonthlyFRA: 2400, ssAge: 67, enableRothLadder: true, rothLadderCeiling: '12', nominalReturn: 7.5, inflationRate: 2.5, milestones: [] },
+      fat: { currentAge: 42, retireAge: 55, endAge: 92, taxableBalance: 900000, taxableBasisPct: 60, preTaxBalance: 1100000, rothBalance: 300000, taxableContrib: 60000, retirementContrib: 40000, spendGoGo: 140000, acaHealthcareAnnual: 16000, spendSlowGo: 120000, spendNoGo: 95000, targetLegacyBalance: 250000, filingStatus: 'mfj', stateTaxRate: 4, ssMonthlyFRA: 3200, ssAge: 67, enableRothLadder: true, rothLadderCeiling: '22', nominalReturn: 7.5, inflationRate: 2.5, milestones: [] }
     };
 
-    // =========================================================================
-    // UTILITY HELPERS (FORMATTING, TOAST, DARK MODE)
-    // =========================================================================
-    function formatCurrency(val, compact = false) {
-      const n = Number.isFinite(val) ? val : 0;
-      const abs = Math.abs(n);
-      const sign = n < 0 ? '-' : '';
+    const fmt = (v, compact = false) => {
+      const n = Number.isFinite(v) ? v : 0;
+      const abs = Math.abs(n), s = n < 0 ? '-' : '';
       if (compact) {
-        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-        if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
+        if (abs >= 1e6) return `${s}$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `${s}$${Math.round(abs / 1e3)}K`;
       }
-      return `${sign}$${Math.round(abs).toLocaleString('en-US')}`;
-    }
+      return `${s}$${Math.round(abs).toLocaleString('en-US')}`;
+    };
 
     let toastTimer = null;
     function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+      const el = document.getElementById('toast-box');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
-    function applyDarkModeUI() {
-      document.documentElement.classList.toggle('dark', isDarkMode);
-      const sun = document.getElementById('icon-sun');
-      const moon = document.getElementById('icon-moon');
-      if (sun && moon) {
-        sun.classList.toggle('hidden', !isDarkMode);
-        moon.classList.toggle('hidden', isDarkMode);
-      }
+    function toggleAcc(key) {
+      document.querySelectorAll('.acc-item').forEach(el => {
+        if (el.getAttribute('data-acc') === key) {
+          el.classList.toggle('open');
+        }
+      });
+    }
+
+    function openCpaDrawer(focus = 'audit') {
+      document.getElementById('cpa-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      const targetId = focus === 'ledger' ? 'drawer-ledger-section' : 'drawer-audit-section';
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+    function closeCpaDrawer() {
+      document.getElementById('cpa-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
     }
 
     function toggleDarkMode() {
       isDarkMode = !isDarkMode;
-      applyDarkModeUI();
+      document.documentElement.classList.toggle('dark', isDarkMode);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDarkMode);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDarkMode);
       saveStateToStorage();
-      if (latestSchedule.length) renderCharts(getInputs(), latestSchedule);
+      if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
     }
 
-    function setV2Tab(tab) {
-      v2ActiveTab = tab || 'overview';
-      document.querySelectorAll('.v2-tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-v2tab') === v2ActiveTab);
-      });
-      if (layoutMode !== 'v2') return;
-
-      const kpis = document.getElementById('v2-kpis');
-      const hero = document.getElementById('v2-hero-banner');
-      const inputs = document.getElementById('v2-inputs');
-      const rightCol = document.querySelector('main .lg\\:col-span-8');
-      const auditSec = document.getElementById('cpa-insights-grid')?.closest('section');
-      const portSec = document.getElementById('portfolioChart')?.closest('section');
-      const flowSec = document.getElementById('cashFlowChart')?.closest('section');
-      const ledgerSec = document.getElementById('ledger-table')?.closest('section');
-
-      [hero, kpis, inputs, auditSec, portSec, flowSec, ledgerSec].forEach(el => {
-        if (el) el.classList.add('v2-hidden-tab');
-      });
-
-      if (v2ActiveTab === 'overview') {
-        if (hero) hero.classList.remove('v2-hidden-tab');
-        if (kpis) kpis.classList.remove('v2-hidden-tab');
-        if (portSec) portSec.classList.remove('v2-hidden-tab');
-        if (flowSec) flowSec.classList.remove('v2-hidden-tab');
-        if (rightCol) rightCol.classList.remove('v2-hidden-tab');
-      } else if (v2ActiveTab === 'inputs') {
-        if (kpis) kpis.classList.remove('v2-hidden-tab');
-        if (inputs) inputs.classList.remove('v2-hidden-tab');
-        if (rightCol) rightCol.classList.remove('v2-hidden-tab');
-      } else if (v2ActiveTab === 'audit') {
-        if (kpis) kpis.classList.remove('v2-hidden-tab');
-        if (auditSec) auditSec.classList.remove('v2-hidden-tab');
-        if (rightCol) rightCol.classList.remove('v2-hidden-tab');
-      } else if (v2ActiveTab === 'ledger') {
-        if (ledgerSec) ledgerSec.classList.remove('v2-hidden-tab');
-        if (rightCol) rightCol.classList.remove('v2-hidden-tab');
-      }
-
-      if ((v2ActiveTab === 'overview') && latestSchedule.length) {
-        setTimeout(() => renderCharts(getInputs(), latestSchedule), 30);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function setDollarMode(real) {
+      isRealDollars = real;
+      document.getElementById('btn-real').className = real ? 'px-2.5 py-1 rounded-md font-semibold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition';
+      document.getElementById('btn-nominal').className = !real ? 'px-2.5 py-1 rounded-md font-semibold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition';
+      recalculateAll();
     }
 
-    function applyLayoutModeUI() {
-      const isV2 = layoutMode === 'v2';
-      document.body.classList.toggle('layout-v2', isV2);
-      const subnav = document.getElementById('v2-subnav');
-      if (subnav) subnav.classList.toggle('hidden', !isV2);
-      const hero = document.getElementById('v2-hero-banner');
-      if (hero) hero.classList.toggle('hidden', !isV2);
-      const btn1 = document.getElementById('layout-v1-btn');
-      const btn2 = document.getElementById('layout-v2-btn');
-      if (btn1 && btn2) {
-        btn1.className = !isV2
-          ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-        btn2.className = isV2
-          ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-      }
-      const mainGrid = document.querySelector('main .grid.lg\\:grid-cols-12');
-      const asideEl = document.getElementById('v2-inputs');
-      const rightCol = document.querySelector('main .lg\\:col-span-8');
-      if (mainGrid && asideEl && rightCol) {
-        if (isV2) {
-          mainGrid.insertBefore(rightCol, asideEl);
-          setV2Tab(v2ActiveTab || 'overview');
-        } else {
-          mainGrid.insertBefore(asideEl, rightCol);
-          document.querySelectorAll('.v2-hidden-tab').forEach(el => el.classList.remove('v2-hidden-tab'));
-        }
-      }
-    }
-
-    function setLayoutMode(mode) {
-      layoutMode = mode === 'v2' ? 'v2' : 'v1';
-      applyLayoutModeUI();
-      saveStateToStorage();
-      if (latestSchedule.length) renderCharts(getInputs(), latestSchedule);
-      showToast(layoutMode === 'v2' ? 'Switched to V2 Studio layout.' : 'Switched to V1 Classic layout.');
-    }
-
-    function scrollToV2Section(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function syncDollarButtonsUI() {
-      const btnReal = document.getElementById('btn-real');
-      const btnNom = document.getElementById('btn-nominal');
-      if (btnReal && btnNom) {
-        btnReal.className = isRealDollars
-          ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-        btnNom.className = !isRealDollars
-          ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white shadow-sm transition'
-          : 'px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
-      }
-      const lbl = document.getElementById('ledger-dollar-label');
-      if (lbl) lbl.textContent = isRealDollars ? "Today's Dollars" : 'Future Nominal Dollars';
-    }
-
-    function syncPresetButtonsUI() {
-      ['aggressive', 'balanced', 'fat'].forEach(k => {
-        const el = document.getElementById(`preset-${k}`);
-        if (!el) return;
-        if (k === activePresetKey) {
-          el.className = 'preset-btn px-2 py-1.5 rounded-lg font-medium bg-slate-700 text-white shadow-sm transition';
-        } else {
-          el.className = 'preset-btn px-2 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition';
-        }
-      });
+    function setChartTab(tab) {
+      activeChartTab = tab;
+      document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-ctab') === tab));
+      const notes = { portfolio: 'Taxable · Pre-Tax · Roth', cashflow: 'Portfolio Draw · Social Security · Tax · Total Need', tax: 'Annual Est. Tax · Required RMDs · Roth Conversions' };
+      document.getElementById('chart-legend-note').textContent = notes[tab] || '';
+      if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
     }
 
     function getStateSnapshot() {
       const fields = {};
       PLAN_FIELD_IDS.forEach(id => {
         const el = document.getElementById(id);
-        if (!el) return;
-        fields[id] = el.type === 'checkbox' ? el.checked : el.value;
+        if (el) fields[id] = el.type === 'checkbox' ? el.checked : el.value;
       });
-      return {
-        version: 1,
-        isRealDollars,
-        isDarkMode,
-        layoutMode,
-        activePresetKey,
-        fields,
-        oneTimeMilestones
-      };
+      return { version: 1, isRealDollars, isDarkMode, fields, oneTimeMilestones };
     }
-
-    function saveStateToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(getStateSnapshot()));
-      } catch (e) {
-        // Ignore storage quota / privacy mode errors
-      }
-    }
-
-    function applyStateSnapshot(data) {
-      if (!data || typeof data !== 'object') return false;
-      if (data.fields && typeof data.fields === 'object') {
-        Object.keys(data.fields).forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          if (el.type === 'checkbox') el.checked = Boolean(data.fields[id]);
-          else el.value = data.fields[id];
-        });
-      }
-      if (Array.isArray(data.oneTimeMilestones)) {
-        oneTimeMilestones = data.oneTimeMilestones;
-      }
-      if (typeof data.isRealDollars === 'boolean') isRealDollars = data.isRealDollars;
-      if (typeof data.isDarkMode === 'boolean') isDarkMode = data.isDarkMode;
-      if (data.layoutMode === 'v1' || data.layoutMode === 'v2') layoutMode = data.layoutMode;
-      if (typeof data.activePresetKey === 'string') activePresetKey = data.activePresetKey;
-      applyDarkModeUI();
-      applyLayoutModeUI();
-      syncDollarButtonsUI();
-      syncPresetButtonsUI();
-      renderMilestonesList();
-      return true;
-    }
-
+    function saveStateToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getStateSnapshot())); } catch (e) {} }
     function loadStateFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        return applyStateSnapshot(parsed);
-      } catch (e) {
-        return false;
-      }
+        const d = JSON.parse(raw);
+        if (d.fields) Object.keys(d.fields).forEach(id => { const el = document.getElementById(id); if (el) el.type === 'checkbox' ? el.checked = !!d.fields[id] : el.value = d.fields[id]; });
+        if (Array.isArray(d.oneTimeMilestones)) oneTimeMilestones = d.oneTimeMilestones;
+        if (typeof d.isRealDollars === 'boolean') isRealDollars = d.isRealDollars;
+        if (typeof d.isDarkMode === 'boolean') { isDarkMode = d.isDarkMode; document.documentElement.classList.toggle('dark', isDarkMode); document.getElementById('icon-sun').classList.toggle('hidden', !isDarkMode); document.getElementById('icon-moon').classList.toggle('hidden', isDarkMode); }
+        renderMilestonesList();
+        return true;
+      } catch (e) { return false; }
     }
 
     function exportScenarioJSON() {
-      const payload = JSON.stringify(getStateSnapshot(), null, 2);
-      const blob = new Blob([payload], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `early_retirement_plan_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const blob = new Blob([JSON.stringify(getStateSnapshot(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'early_retirement_plan.json'; a.click();
       showToast('Scenario exported to JSON.');
     }
-
-    function triggerImportJSON() {
-      const input = document.getElementById('import-json-input');
-      if (input) input.click();
-    }
-
-    function handleImportJSONFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function handleImportJSONFile(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          applyStateSnapshot(parsed);
-          recalculateAll();
-          showToast('Scenario imported from JSON.');
-        } catch (err) {
-          showToast('Invalid JSON file.');
-        }
+          const d = JSON.parse(r.result);
+          if (d.fields) Object.keys(d.fields).forEach(id => { const el = document.getElementById(id); if (el) el.type === 'checkbox' ? el.checked = !!d.fields[id] : el.value = d.fields[id]; });
+          if (Array.isArray(d.oneTimeMilestones)) oneTimeMilestones = d.oneTimeMilestones;
+          renderMilestonesList(); recalculateAll(); showToast('Scenario imported.');
+        } catch { showToast('Invalid JSON file.'); }
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      r.readAsText(f); e.target.value = '';
     }
+    function resetDefaults() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} applyPreset('balanced', true); }
 
-    function resetDefaults() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      applyPreset('balanced', false);
-      showToast('Defaults restored and cache cleared.');
-    }
-
-    // =========================================================================
-    // ONE-TIME MILESTONES UI
-    // =========================================================================
     function renderMilestonesList() {
       const list = document.getElementById('milestones-list');
-      const empty = document.getElementById('milestones-empty');
-      if (!list || !empty) return;
-      list.innerHTML = '';
-      let total = 0;
-      if (!oneTimeMilestones.length) {
-        empty.classList.remove('hidden');
-      } else {
-        empty.classList.add('hidden');
-        oneTimeMilestones.forEach((m, idx) => {
-          const yrs = Math.max(1, parseInt(m.years, 10) || 1);
-          const cost = Math.max(0, parseFloat(m.annualCost) || 0);
-          total += yrs * cost;
-          const row = document.createElement('div');
-          row.className = 'p-2.5 rounded-xl bg-stone-50 dark:bg-slate-850/80 border border-stone-200 dark:border-slate-700/80 space-y-2';
-          row.innerHTML = `
-            <div class="flex items-center gap-2">
-              <input type="text" value="${(m.name || '').replace(/"/g, '&quot;')}" onchange="updateMilestone(${idx}, 'name', this.value)"
-                class="flex-1 px-2 py-1 text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-stone-300 dark:border-slate-600 rounded-lg" placeholder="Description" />
-              <button type="button" onclick="removeMilestone(${idx})" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5" title="Remove">✕</button>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-              <div>
-                <label class="block text-slate-500 dark:text-slate-400 mb-0.5">Start Age</label>
-                <input type="number" value="${m.startAge}" min="20" max="105" onchange="updateMilestone(${idx}, 'startAge', parseInt(this.value, 10) || 50)"
-                  class="w-full px-1.5 py-1 font-semibold bg-white dark:bg-slate-800 border border-stone-300 dark:border-slate-600 rounded-lg tabular-nums" />
-              </div>
-              <div>
-                <label class="block text-slate-500 dark:text-slate-400 mb-0.5">Yrs</label>
-                <input type="number" value="${yrs}" min="1" max="30" onchange="updateMilestone(${idx}, 'years', Math.max(1, parseInt(this.value, 10) || 1))"
-                  class="w-full px-1.5 py-1 font-semibold bg-white dark:bg-slate-800 border border-stone-300 dark:border-slate-600 rounded-lg tabular-nums" />
-              </div>
-              <div>
-                <label class="block text-slate-500 dark:text-slate-400 mb-0.5">$/yr</label>
-                <input type="number" value="${cost}" step="1000" min="0" onchange="updateMilestone(${idx}, 'annualCost', Math.max(0, parseFloat(this.value) || 0))"
-                  class="w-full px-1.5 py-1 font-semibold bg-white dark:bg-slate-800 border border-stone-300 dark:border-slate-600 rounded-lg tabular-nums" />
-              </div>
-            </div>`;
-          list.appendChild(row);
-        });
-      }
-      const totalEl = document.getElementById('total-milestones-cost');
-      if (totalEl) totalEl.textContent = formatCurrency(total);
+      list.innerHTML = oneTimeMilestones.map((m, i) => `
+        <div class="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="flex gap-1"><input type="text" value="${(m.name || '').replace(/"/g,'&quot;')}" onchange="oneTimeMilestones[${i}].name=this.value;recalculateAll();" class="flex-1 text-xs font-semibold bg-transparent border-b border-slate-200 dark:border-slate-700 focus:outline-none"/><button onclick="oneTimeMilestones.splice(${i},1);renderMilestonesList();recalculateAll();" class="text-slate-400 hover:text-rose-500">✕</button></div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <input type="number" value="${m.startAge}" onchange="oneTimeMilestones[${i}].startAge=+this.value;recalculateAll();" placeholder="Age" class="px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/>
+            <input type="number" value="${m.years}" onchange="oneTimeMilestones[${i}].years=Math.max(1,+this.value);recalculateAll();" placeholder="Yrs" class="px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/>
+            <input type="number" value="${m.annualCost}" onchange="oneTimeMilestones[${i}].annualCost=+this.value;recalculateAll();" placeholder="$/yr" class="px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/>
+          </div>
+        </div>`).join('');
     }
-
     function addMilestoneRow() {
       const inp = getInputs();
-      oneTimeMilestones.push({ id: 'ms_' + Date.now(), name: 'Major Expense / Trip', startAge: Math.min(inp.endAge, inp.retireAge + 2), years: 1, annualCost: 20000 });
-      renderMilestonesList();
-      recalculateAll();
+      oneTimeMilestones.push({ name: 'Trip / College', startAge: inp.retireAge + 1, years: 1, annualCost: 20000 });
+      renderMilestonesList(); recalculateAll();
     }
 
-    function updateMilestone(idx, field, val) {
-      if (!oneTimeMilestones[idx]) return;
-      oneTimeMilestones[idx][field] = val;
-      renderMilestonesList();
-      recalculateAll();
-    }
-
-    function removeMilestone(idx) {
-      oneTimeMilestones.splice(idx, 1);
-      renderMilestonesList();
-      recalculateAll();
-    }
-
-    // =========================================================================
-    // INPUTS, TAX & PROJECTION ENGINE
-    // =========================================================================
     function getInputs() {
-      const num = (id, fb = 0) => { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : fb; };
+      const num = (id, fb = 0) => parseFloat(document.getElementById(id)?.value) || fb;
       const currentAge = Math.round(num('currentAge', 38));
       const retireAge = Math.max(currentAge, Math.round(num('retireAge', 52)));
       const endAge = Math.max(retireAge + 5, Math.round(num('endAge', 92)));
@@ -1319,717 +624,248 @@
         acaHealthcareAnnual: Math.max(0, num('acaHealthcareAnnual')),
         spendSlowGo: Math.max(0, num('spendSlowGo')),
         spendNoGo: Math.max(0, num('spendNoGo')),
-        filingStatus: (document.getElementById('filingStatus') || {}).value || 'mfj',
+        filingStatus: document.getElementById('filingStatus')?.value || 'mfj',
         stateTaxRate: Math.max(0, num('stateTaxRate')) / 100,
         ssMonthlyFRA: Math.max(0, num('ssMonthlyFRA')),
         ssAge: Math.round(num('ssAge', 67)),
-        enableRothLadder: Boolean((document.getElementById('enableRothLadder') || {}).checked),
-        rothLadderCeiling: parseInt((document.getElementById('rothLadderCeiling') || {}).value || '12', 10),
+        enableRothLadder: !!document.getElementById('enableRothLadder')?.checked,
+        rothLadderCeiling: parseInt(document.getElementById('rothLadderCeiling')?.value || '12', 10),
         nominalReturn: num('nominalReturn', 7.5) / 100,
         inflationRate: num('inflationRate', 2.5) / 100
       };
     }
 
-    function getSSAdjustmentFactor(claimAge) {
-      if (claimAge <= 62) return 0.70;
-      if (claimAge < 67) return 0.70 + (claimAge - 62) * 0.06;
-      if (claimAge === 67) return 1.00;
-      return 1.00 + Math.min(claimAge - 67, 3) * 0.08;
-    }
-
-    function syncLabels(inp) {
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      set('val-currentAge', inp.currentAge);
-      set('val-retireAge', inp.retireAge);
-      set('val-endAge', inp.endAge);
-      set('years-to-retire-badge', inp.retireAge <= inp.currentAge ? 'Retired now' : `${inp.retireAge - inp.currentAge} yrs to retire`);
-      set('total-current-assets', formatCurrency(inp.taxableBalance + inp.preTaxBalance + inp.rothBalance));
-      set('val-taxableBasisPct', inp.taxableBasisPct);
-      set('val-taxableGainPct', 100 - inp.taxableBasisPct);
-      set('total-annual-savings', formatCurrency(inp.taxableContrib + inp.retirementContrib) + '/yr');
-      set('label-gogo-ages', `Ages ${inp.retireAge}–64`);
-      set('label-slowgo-ages', `Ages 65–79`);
-      set('label-nogo-ages', `Ages 80–${inp.endAge}`);
-      set('val-stateTaxRate', (inp.stateTaxRate * 100).toFixed(1));
-      set('val-ssAge', inp.ssAge);
-      const ssFactor = getSSAdjustmentFactor(inp.ssAge);
-      set('val-ssAdjFactor', Math.round(ssFactor * 100) + '%');
-      set('val-ssAdjustedAnnual', formatCurrency(inp.ssMonthlyFRA * 12 * ssFactor) + '/yr');
-      set('val-nominalReturn', (inp.nominalReturn * 100).toFixed(1));
-      set('val-inflationRate', (inp.inflationRate * 100).toFixed(1));
-      document.querySelectorAll('.kpi-retire-age').forEach(el => el.textContent = inp.retireAge);
-      document.querySelectorAll('.kpi-end-age').forEach(el => el.textContent = inp.endAge);
-
-      // Keep V2 Quick Scenario Levers synchronized
-      const qr = document.getElementById('v2-quick-retireAge');
-      if (qr) qr.value = inp.retireAge;
-      set('v2-val-retireAge', inp.retireAge);
-      const qs = document.getElementById('v2-quick-spendGoGo');
-      if (qs) qs.value = Math.min(250000, Math.max(30000, inp.spendGoGo));
-      set('v2-val-spendGoGo', formatCurrency(inp.spendGoGo) + '/yr');
-      const qret = document.getElementById('v2-quick-nominalReturn');
-      if (qret) qret.value = (inp.nominalReturn * 100).toFixed(1);
-      set('v2-val-nominalReturn', (inp.nominalReturn * 100).toFixed(1));
-    }
-
-    function calcFederalOrdinaryTax(taxableReal, params) {
-      if (taxableReal <= 0) return 0;
-      let tax = 0, prev = 0;
-      for (const b of params.ordinaryBrackets) {
-        if (taxableReal <= prev) break;
-        const amt = Math.min(taxableReal, b.limit) - prev;
-        tax += amt * b.rate;
-        prev = b.limit;
-      }
-      return tax;
+    function getSSFactor(age) { return age <= 62 ? 0.70 : age < 67 ? 0.70 + (age - 62) * 0.06 : age === 67 ? 1 : 1 + Math.min(age - 67, 3) * 0.08; }
+    function fedTax(real, p) {
+      if (real <= 0) return 0;
+      let t = 0, prev = 0;
+      for (const b of p.ordinaryBrackets) { if (real <= prev) break; t += (Math.min(real, b.limit) - prev) * b.rate; prev = b.limit; }
+      return t;
     }
 
     function runProjection(inp) {
       const birthYear = CURRENT_CALENDAR_YEAR - inp.currentAge;
       const rmdStartAge = birthYear >= 1960 ? 75 : 73;
-      const params = TAX_PARAMS_2026[inp.filingStatus] || TAX_PARAMS_2026.mfj;
-      const ssFactor = getSSAdjustmentFactor(inp.ssAge);
-      const gainFraction = 1 - inp.taxableBasisPct / 100;
-
-      let taxable = inp.taxableBalance;
-      let preTax = inp.preTaxBalance;
-      let roth = inp.rothBalance;
-      let nestEggAtRetireReal = 0;
-      let liquidAtRetireReal = 0;
-      let totalTaxReal = 0;
-      let totalDrawReal = 0;
-      let acaCliffYears = 0;
-      let irmaaYears = 0;
+      const p = TAX_PARAMS_2026[inp.filingStatus] || TAX_PARAMS_2026.mfj;
+      const ssFactor = getSSFactor(inp.ssAge), gainFrac = 1 - inp.taxableBasisPct / 100;
+      let taxable = inp.taxableBalance, preTax = inp.preTaxBalance, roth = inp.rothBalance;
+      let liquidAtRetireReal = 0, totalTaxReal = 0, totalDrawReal = 0, acaCliffYears = 0, irmaaYears = 0;
       const schedule = [];
 
       for (let age = inp.currentAge; age <= inp.endAge; age++) {
-        const y = age - inp.currentAge;
-        const calendarYear = CURRENT_CALENDAR_YEAR + y;
-        const inf = Math.pow(1 + inp.inflationRate, y);
-        const isRetired = age >= inp.retireAge;
-        const startTotalNominal = taxable + preTax + roth;
-        if (age === inp.retireAge) {
-          nestEggAtRetireReal = startTotalNominal / inf;
-          liquidAtRetireReal = (taxable + roth * 0.5) / inf;
+        const y = age - inp.currentAge, inf = Math.pow(1 + inp.inflationRate, y), isRet = age >= inp.retireAge;
+        if (age === inp.retireAge) liquidAtRetireReal = (taxable + roth * 0.5) / inf;
+
+        let phase = 'Accum.', living = 0, aca = 0;
+        if (isRet) {
+          if (age < 65) { phase = 'Go-Go'; living = inp.spendGoGo; aca = inp.acaHealthcareAnnual; }
+          else if (age < 80) { phase = 'Slow-Go'; living = inp.spendSlowGo; }
+          else { phase = 'No-Go'; living = inp.spendNoGo; }
         }
+        let oneTime = 0;
+        oneTimeMilestones.forEach(m => { const s = +m.startAge || 0, d = Math.max(1, +m.years || 1); if (age >= s && age < s + d) oneTime += Math.max(0, +m.annualCost || 0); });
+        const spendReal = living + aca + oneTime, ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
 
-        let phase = 'Accum.';
-        let livingSpendReal = 0;
-        let acaSpendReal = 0;
-        if (isRetired) {
-          if (age < 65) { phase = 'Go-Go'; livingSpendReal = inp.spendGoGo; acaSpendReal = inp.acaHealthcareAnnual; }
-          else if (age < 80) { phase = 'Slow-Go'; livingSpendReal = inp.spendSlowGo; }
-          else { phase = 'No-Go'; livingSpendReal = inp.spendNoGo; }
-        }
-
-        let oneTimeSpendReal = 0;
-        oneTimeMilestones.forEach(m => {
-          const s = parseInt(m.startAge, 10) || 0;
-          const dur = Math.max(1, parseInt(m.years, 10) || 1);
-          if (age >= s && age < s + dur) oneTimeSpendReal += Math.max(0, parseFloat(m.annualCost) || 0);
-        });
-
-        const totalSpendReal = livingSpendReal + acaSpendReal + oneTimeSpendReal;
-        const ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
-
-        let grossDrawNominal = 0;
-        let rmdReqNominal = 0;
-        let rothConvNominal = 0;
-        let estTaxNominal = 0;
-        let excessRmdNominal = 0;
-
-        if (!isRetired) {
-          taxable += inp.taxableContrib * inf;
-          preTax += inp.retirementContrib * 0.7 * inf;
-          roth += inp.retirementContrib * 0.3 * inf;
-          if (oneTimeSpendReal > 0) {
-            const need = oneTimeSpendReal * inf;
-            const fromTax = Math.min(taxable, need);
-            taxable -= fromTax;
-            grossDrawNominal += fromTax;
-          }
+        let drawNom = 0, rmdNom = 0, convNom = 0, taxNom = 0;
+        if (!isRet) {
+          taxable += inp.taxableContrib * inf; preTax += inp.retirementContrib * 0.7 * inf; roth += inp.retirementContrib * 0.3 * inf;
+          if (oneTime > 0) { const ft = Math.min(taxable, oneTime * inf); taxable -= ft; drawNom += ft; }
         } else {
-          // RMD
-          if (age >= rmdStartAge && preTax > 0) {
-            const div = IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8;
-            rmdReqNominal = preTax / div;
+          if (age >= rmdStartAge && preTax > 0) rmdNom = preTax / (IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8);
+          const netNeed = Math.max(0, (spendReal - ssReal) * inf);
+          let fPre = Math.min(preTax, rmdNom), rem = Math.max(0, netNeed - fPre), fTax = 0, fRoth = 0;
+          if (rmdNom > netNeed) taxable += (rmdNom - netNeed);
+          if (rem > 0) {
+            if (age < 60) { fTax = Math.min(taxable, rem); rem -= fTax; fRoth = Math.min(roth, rem); rem -= fRoth; if (rem > 0) fPre += Math.min(preTax - fPre, rem); }
+            else { const ep = Math.min(preTax - fPre, rem * 0.65); fPre += ep; rem -= ep; fTax = Math.min(taxable, rem); rem -= fTax; fRoth = Math.min(roth, rem); }
           }
-          const netNeedNominal = Math.max(0, (totalSpendReal - ssReal) * inf);
-          let fromPreTax = Math.min(preTax, rmdReqNominal);
-          let remainingNeed = Math.max(0, netNeedNominal - fromPreTax);
-          if (rmdReqNominal > netNeedNominal) {
-            excessRmdNominal = rmdReqNominal - netNeedNominal;
-            taxable += excessRmdNominal;
+          if (inp.enableRothLadder && age < rmdStartAge && preTax - fPre > 0) {
+            const ceil = inp.rothLadderCeiling === 0 ? p.stdDeduction : inp.rothLadderCeiling === 12 ? p.stdDeduction + p.ordinaryBrackets[1].limit : p.stdDeduction + p.ordinaryBrackets[2].limit;
+            convNom = Math.min(preTax - fPre, Math.max(0, ceil - fPre / inf) * inf * 0.5);
           }
-
-          let fromTaxable = 0;
-          let fromRoth = 0;
-          if (remainingNeed > 0) {
-            if (age < 60) {
-              fromTaxable = Math.min(taxable, remainingNeed);
-              remainingNeed -= fromTaxable;
-              fromRoth = Math.min(roth, remainingNeed);
-              remainingNeed -= fromRoth;
-              if (remainingNeed > 0) { fromPreTax += Math.min(preTax - fromPreTax, remainingNeed); }
-            } else {
-              const extraPre = Math.min(preTax - fromPreTax, remainingNeed * 0.65);
-              fromPreTax += extraPre;
-              remainingNeed -= extraPre;
-              fromTaxable = Math.min(taxable, remainingNeed);
-              remainingNeed -= fromTaxable;
-              fromRoth = Math.min(roth, remainingNeed);
-            }
-          }
-
-          // Optional Roth Conversion Ladder
-          if (inp.enableRothLadder && age < rmdStartAge && preTax - fromPreTax > 0) {
-            const ceiling = inp.rothLadderCeiling === 0 ? params.stdDeduction : inp.rothLadderCeiling === 12 ? params.stdDeduction + params.ordinaryBrackets[1].limit : params.stdDeduction + params.ordinaryBrackets[2].limit;
-            const roomReal = Math.max(0, ceiling - (fromPreTax / inf));
-            rothConvNominal = Math.min(preTax - fromPreTax, roomReal * inf * 0.5);
-          }
-
-          // Simplified 2026 Federal + State Tax Estimate
-          const ordIncomeReal = (fromPreTax + rothConvNominal + ssReal * inf * 0.5) / inf;
-          const taxableOrdReal = Math.max(0, ordIncomeReal - params.stdDeduction);
-          const fedOrdTaxReal = calcFederalOrdinaryTax(taxableOrdReal, params);
-          const capGainsReal = (fromTaxable * gainFraction) / inf;
-          const ltcgRate = (taxableOrdReal + capGainsReal) > params.ltcgZeroLimit ? 0.15 : 0;
-          const estTaxRealYr = fedOrdTaxReal + capGainsReal * ltcgRate + (taxableOrdReal + capGainsReal) * inp.stateTaxRate;
-          estTaxNominal = estTaxRealYr * inf;
-
-          if (age < 65 && (ordIncomeReal + capGainsReal) > params.aca400FPL) acaCliffYears++;
-          if (age >= 65 && (ordIncomeReal + capGainsReal) > params.irmaaStartMAGI) irmaaYears++;
-
-          preTax = Math.max(0, preTax - fromPreTax - rothConvNominal);
-          roth += rothConvNominal;
-          roth = Math.max(0, roth - fromRoth);
-          taxable = Math.max(0, taxable - fromTaxable - estTaxNominal);
-          grossDrawNominal = fromPreTax + fromTaxable + fromRoth;
-          totalTaxReal += estTaxRealYr;
-          totalDrawReal += grossDrawNominal / inf;
+          const ordReal = (fPre + convNom + ssReal * inf * 0.5) / inf;
+          const taxOrd = Math.max(0, ordReal - p.stdDeduction);
+          const capReal = (fTax * gainFrac) / inf;
+          const estTaxReal = fedTax(taxOrd, p) + capReal * ((taxOrd + capReal) > p.ltcgZeroLimit ? 0.15 : 0) + (taxOrd + capReal) * inp.stateTaxRate;
+          taxNom = estTaxReal * inf;
+          if (age < 65 && (ordReal + capReal) > p.aca400FPL) acaCliffYears++;
+          if (age >= 65 && (ordReal + capReal) > p.irmaaStartMAGI) irmaaYears++;
+          preTax = Math.max(0, preTax - fPre - convNom); roth = Math.max(0, roth + convNom - fRoth); taxable = Math.max(0, taxable - fTax - taxNom);
+          drawNom = fPre + fTax + fRoth; totalTaxReal += estTaxReal; totalDrawReal += drawNom / inf;
         }
-
-        // Apply investment growth
-        const g = 1 + inp.nominalReturn;
-        taxable *= g;
-        preTax *= g;
-        roth *= g;
-
-        const endTotalNominal = taxable + preTax + roth;
+        const g = 1 + inp.nominalReturn; taxable *= g; preTax *= g; roth *= g;
         schedule.push({
-          calendarYear, age, phase,
-          startTotalReal: startTotalNominal / inf, startTotalNominal,
-          livingSpendReal, livingSpendNominal: livingSpendReal * inf,
-          oneTimeSpendReal, oneTimeSpendNominal: oneTimeSpendReal * inf,
-          acaSpendReal, acaSpendNominal: acaSpendReal * inf,
-          spendReal: totalSpendReal, spendNominal: totalSpendReal * inf,
-          ssReal, ssNominal: ssReal * inf,
-          grossWithdrawalReal: grossDrawNominal / inf, grossWithdrawalNominal: grossDrawNominal,
-          rmdRequiredReal: rmdReqNominal / inf, rmdRequiredNominal: rmdReqNominal,
-          rothConversionReal: rothConvNominal / inf, rothConversionNominal: rothConvNominal,
-          estTaxReal: estTaxNominal / inf, estTaxNominal,
-          excessRmdReinvestedReal: excessRmdNominal / inf, excessRmdReinvestedNominal: excessRmdNominal,
-          endTaxableReal: taxable / inf, endTaxableNominal: taxable,
-          endPreTaxReal: preTax / inf, endPreTaxNominal: preTax,
-          endRothReal: roth / inf, endRothNominal: roth,
-          endTotalReal: endTotalNominal / inf, endTotalNominal
+          calendarYear: CURRENT_CALENDAR_YEAR + y, age, phase,
+          livingReal: living, livingNom: living * inf, oneTimeReal: oneTime, oneTimeNom: oneTime * inf,
+          spendReal, spendNom: spendReal * inf, ssReal, ssNom: ssReal * inf,
+          drawReal: drawNom / inf, drawNom, rmdReal: rmdNom / inf, rmdNom,
+          convReal: convNom / inf, convNom, taxReal: taxNom / inf, taxNom,
+          taxableReal: taxable / inf, taxableNom: taxable, preTaxReal: preTax / inf, preTaxNom: preTax,
+          rothReal: roth / inf, rothNom: roth, totalReal: (taxable + preTax + roth) / inf, totalNom: taxable + preTax + roth
         });
       }
-
       const last = schedule[schedule.length - 1];
-      return {
-        schedule,
-        rmdStartAge,
-        nestEggAtRetireReal,
-        liquidAtRetireReal,
-        finalBalanceReal: last ? last.endTotalReal : 0,
-        finalBalanceNominal: last ? last.endTotalNominal : 0,
-        avgTaxDragReal: schedule.length ? totalTaxReal / Math.max(1, inp.endAge - inp.retireAge) : 0,
-        effectiveTaxRate: totalDrawReal > 0 ? (totalTaxReal / totalDrawReal) * 100 : 0,
-        acaCliffYears,
-        irmaaYears
-      };
+      return { schedule, rmdStartAge, liquidAtRetireReal, finalReal: last?.totalReal || 0, finalNom: last?.totalNom || 0, effTax: totalDrawReal > 0 ? (totalTaxReal / totalDrawReal) * 100 : 0, acaCliffYears, irmaaYears };
     }
 
-    function updateDashboard(inp, res) {
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      const realReturn = ((1 + inp.nominalReturn) / (1 + inp.inflationRate) - 1) * 100;
-      set('kpi-retire-nestegg', formatCurrency(res.nestEggAtRetireReal));
-      const wr = res.nestEggAtRetireReal > 0 ? ((inp.spendGoGo + inp.acaHealthcareAnnual) / res.nestEggAtRetireReal) * 100 : 0;
-      set('kpi-initial-wr', wr.toFixed(2) + '%');
-      const endBal = isRealDollars ? res.finalBalanceReal : res.finalBalanceNominal;
-      set('kpi-end-balance', formatCurrency(endBal));
-      set('kpi-real-return', `${realReturn >= 0 ? '+' : ''}${realReturn.toFixed(2)}% / yr`);
-      set('kpi-plan-status-badge', res.finalBalanceReal >= 0 ? '100% Funded' : 'Shortfall');
-      const bridgeBadge = document.getElementById('kpi-bridge-badge');
-      if (bridgeBadge) bridgeBadge.textContent = inp.retireAge >= 60 || res.liquidAtRetireReal > (inp.spendGoGo * 5) ? 'Bridge Covered' : 'Needs Ladder';
-      const bridgeMetric = document.getElementById('kpi-bridge-metric');
-      if (bridgeMetric) bridgeMetric.innerHTML = `${formatCurrency(res.liquidAtRetireReal)} <span class="text-xs font-normal text-slate-500 dark:text-slate-400">liquid</span>`;
-      set('kpi-rmd-age', `Age ${res.rmdStartAge}`);
-      set('kpi-effective-tax', res.effectiveTaxRate.toFixed(1) + '%');
-      set('kpi-annual-tax-drag', formatCurrency(res.avgTaxDragReal) + '/yr');
-      set('kpi-roth-badge', inp.enableRothLadder ? 'Ladder Active' : 'Ladder Off');
-
-      const heroHeadline = document.getElementById('v2-hero-headline');
-      if (heroHeadline) {
-        if (res.finalBalanceReal >= 0) {
-          heroHeadline.innerHTML = `On Track to Retire at Age <span class="text-emerald-400">${inp.retireAge}</span>`;
-        } else {
-          heroHeadline.innerHTML = `Shortfall Projected Before Age <span class="text-rose-400">${inp.endAge}</span>`;
-        }
-      }
-    }
-
-    // =========================================================================
-    // SPENDING SMILE AUTO-SOLVER (BINARY SEARCH FOR TARGET LEGACY BALANCE)
-    // =========================================================================
     function autoSolveSpendingSmile() {
       const inpBase = getInputs();
-      const targetEl = document.getElementById('targetLegacyBalance');
-      const targetLegacyReal = Math.max(0, parseFloat(targetEl ? targetEl.value : 0) || 0);
-
-      const slowGoRatio = 0.88;
-      const noGoRatio = 0.71;
-
-      const evalEndingBalance = (goGoAnnual) => {
-        const testInp = {
-          ...inpBase,
-          spendGoGo: goGoAnnual,
-          spendSlowGo: Math.round(goGoAnnual * slowGoRatio),
-          spendNoGo: Math.round(goGoAnnual * noGoRatio)
-        };
-        const res = runProjection(testInp);
-        return res.finalBalanceReal;
-      };
-
-      let low = 10000;
-      let high = 600000;
-      while (evalEndingBalance(high) > targetLegacyReal && high < 5000000) {
-        high *= 2;
-      }
-
-      for (let i = 0; i < 24; i++) {
-        const mid = (low + high) / 2;
-        if (evalEndingBalance(mid) >= targetLegacyReal) {
-          low = mid;
-        } else {
-          high = mid;
-        }
-      }
-
-      // Round down to nearest $500 for clean CPA planning numbers
-      const optimalGoGo = Math.max(10000, Math.floor(low / 500) * 500);
-      const optimalSlowGo = Math.round((optimalGoGo * slowGoRatio) / 500) * 500;
-      const optimalNoGo = Math.round((optimalGoGo * noGoRatio) / 500) * 500;
-
-      document.getElementById('spendGoGo').value = optimalGoGo;
-      document.getElementById('spendSlowGo').value = optimalSlowGo;
-      document.getElementById('spendNoGo').value = optimalNoGo;
-
-      activePresetKey = '';
-      syncPresetButtonsUI();
+      const target = Math.max(0, parseFloat(document.getElementById('targetLegacyBalance').value) || 0);
+      const evalEnd = g => runProjection({ ...inpBase, spendGoGo: g, spendSlowGo: Math.round(g * 0.88), spendNoGo: Math.round(g * 0.71) }).finalReal;
+      let lo = 10000, hi = 600000;
+      while (evalEnd(hi) > target && hi < 5000000) hi *= 2;
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; evalEnd(m) >= target ? lo = m : hi = m; }
+      const go = Math.max(10000, Math.floor(lo / 500) * 500);
+      document.getElementById('spendGoGo').value = go;
+      document.getElementById('spendSlowGo').value = Math.round((go * 0.88) / 500) * 500;
+      document.getElementById('spendNoGo').value = Math.round((go * 0.71) / 500) * 500;
       recalculateAll();
-      showToast(`Solved: ${formatCurrency(optimalGoGo)} / ${formatCurrency(optimalSlowGo)} / ${formatCurrency(optimalNoGo)} (keeps ~${formatCurrency(targetLegacyReal, true)} at Age ${inpBase.endAge})`);
+      showToast(`Solved! Go-Go ${fmt(go)}/yr leaves ~${fmt(target, true)} at Age ${inpBase.endAge}`);
     }
 
-    // =========================================================================
-    // INTERACTION HANDLERS (PRESETS, TOGGLES, CSV EXPORT)
-    // =========================================================================
-    function renderCpaInsights(inp, res) {
-      const grid = document.getElementById('cpa-insights-grid');
-      if (!grid) return;
-      const bridgeOk = inp.retireAge >= 60 || res.liquidAtRetireReal >= (inp.spendGoGo * 5);
-      const cards = [
-        {
-          title: 'Age 59½ Liquidity Bridge',
-          badge: bridgeOk ? 'Covered' : 'Action Needed',
-          tone: bridgeOk ? 'emerald' : 'amber',
-          text: bridgeOk
-            ? `Projected penalty-free liquidity at Age ${inp.retireAge} is ${formatCurrency(res.liquidAtRetireReal)}, providing solid coverage prior to age 59½.`
-            : `Pre-59½ liquid assets (${formatCurrency(res.liquidAtRetireReal)}) are below 5 years of Go-Go spending. Consider a 5-year Roth Conversion Ladder or IRC §72(t) SEPP.`
-        },
-        {
-          title: 'SECURE 2.0 RMD Exposure',
-          badge: `Starts Age ${res.rmdStartAge}`,
-          tone: 'sky',
-          text: inp.enableRothLadder
-            ? `Roth Conversion Ladder is active (filling up to the ${inp.rothLadderCeiling}% bracket ceiling) to reduce forced Pre-Tax RMDs starting at age ${res.rmdStartAge}.`
-            : `Roth Conversion Ladder is turned off. Forced RMDs begin at age ${res.rmdStartAge} and may push taxable income into higher brackets.`
-        },
-        {
-          title: 'Pre-Medicare ACA Cliff Check',
-          badge: res.acaCliffYears === 0 ? 'No Cliff Hit' : `${res.acaCliffYears} Yrs > 400% FPL`,
-          tone: res.acaCliffYears === 0 ? 'emerald' : 'rose',
-          text: res.acaCliffYears === 0
-            ? 'Projected pre-65 MAGI stays below the 400% FPL ACA subsidy cliff threshold across early retirement years.'
-            : `Projected MAGI exceeds the 400% FPL ACA threshold in ${res.acaCliffYears} pre-65 year(s). Manage Roth conversions and taxable gains carefully.`
-        },
-        {
-          title: 'Medicare IRMAA Surcharge Watch',
-          badge: res.irmaaYears === 0 ? 'Below IRMAA' : `${res.irmaaYears} Yrs Triggered`,
-          tone: res.irmaaYears === 0 ? 'emerald' : 'amber',
-          text: res.irmaaYears === 0
-            ? 'Age 65+ MAGI remains below initial Medicare IRMAA surcharge thresholds under current assumptions.'
-            : `Projected MAGI crosses IRMAA Tier 1 in ${res.irmaaYears} retirement year(s). Review RMD and conversion pacing 2 years prior.`
-        }
-      ];
-
-      grid.innerHTML = cards.map(c => {
-        const badgeCls = c.tone === 'emerald'
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-          : c.tone === 'rose'
-          ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-          : c.tone === 'sky'
-          ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
-          : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-850/90 border border-slate-700/80">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="font-bold text-slate-100">${c.title}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${c.badge}</span>
-            </div>
-            <p class="text-slate-300/90 leading-relaxed">${c.text}</p>
-          </div>`;
-      }).join('');
+    function applyPreset(key, notify = false) {
+      const p = PRESETS[key]; if (!p) return;
+      Object.keys(p).forEach(k => { if (k !== 'milestones') { const el = document.getElementById(k); if (el) el.type === 'checkbox' ? el.checked = !!p[k] : el.value = p[k]; } });
+      oneTimeMilestones = []; renderMilestonesList(); recalculateAll();
+      if (notify) showToast(`Applied ${key} preset.`);
     }
 
-    function renderCharts(inp, schedule) {
-      if (typeof Chart === 'undefined' || !schedule || !schedule.length) return;
-      const pCanvas = document.getElementById('portfolioChart');
-      const cCanvas = document.getElementById('cashFlowChart');
-      if (!pCanvas || !cCanvas) return;
+    function renderRibbon(inp) {
+      const total = Math.max(1, inp.endAge - inp.currentAge);
+      const segs = [
+        { label: `Accum. (${inp.currentAge}–${inp.retireAge - 1})`, yrs: Math.max(0, inp.retireAge - inp.currentAge), cls: 'bg-slate-600' },
+        { label: `Go-Go (${inp.retireAge}–64)`, yrs: Math.max(0, 65 - inp.retireAge), cls: 'bg-emerald-600' },
+        { label: 'Slow-Go (65–79)', yrs: Math.max(0, Math.min(80, inp.endAge) - Math.max(65, inp.retireAge)), cls: 'bg-sky-600' },
+        { label: `No-Go (80–${inp.endAge})`, yrs: Math.max(0, inp.endAge - 79), cls: 'bg-indigo-600' }
+      ].filter(s => s.yrs > 0);
+      document.getElementById('timeline-ribbon').innerHTML = segs.map(s => `<div class="${s.cls} flex items-center justify-center truncate px-1" style="width:${(s.yrs / total) * 100}%">${s.label}</div>`).join('');
+    }
 
+    function renderMainChart(inp, schedule) {
+      const canvas = document.getElementById('mainChart'); if (!canvas || typeof Chart === 'undefined') return;
       const textColor = isDarkMode ? '#cbd5e1' : '#475569';
-      const gridColor = isDarkMode ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
-      const labels = schedule.map(r => r.age);
+      const gridColor = isDarkMode ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)';
+      if (mainChartInstance) mainChartInstance.destroy();
 
-      if (portfolioChartInstance) portfolioChartInstance.destroy();
-      portfolioChartInstance = new Chart(pCanvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels,
+      let data, options;
+      if (activeChartTab === 'portfolio') {
+        data = {
+          labels: schedule.map(r => r.age),
           datasets: [
-            {
-              label: 'Taxable',
-              data: schedule.map(r => Math.round(isRealDollars ? r.endTaxableReal : r.endTaxableNominal)),
-              backgroundColor: '#0ea5e9',
-              stack: 'buckets'
-            },
-            {
-              label: 'Pre-Tax',
-              data: schedule.map(r => Math.round(isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal)),
-              backgroundColor: '#f59e0b',
-              stack: 'buckets'
-            },
-            {
-              label: 'Roth',
-              data: schedule.map(r => Math.round(isRealDollars ? r.endRothReal : r.endRothNominal)),
-              backgroundColor: '#10b981',
-              stack: 'buckets'
-            }
+            { label: 'Taxable', data: schedule.map(r => Math.round(isRealDollars ? r.taxableReal : r.taxableNom)), backgroundColor: '#0ea5e9', stack: 's' },
+            { label: 'Pre-Tax', data: schedule.map(r => Math.round(isRealDollars ? r.preTaxReal : r.preTaxNom)), backgroundColor: '#f59e0b', stack: 's' },
+            { label: 'Roth', data: schedule.map(r => Math.round(isRealDollars ? r.rothReal : r.rothNom)), backgroundColor: '#10b981', stack: 's' }
           ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: (items) => `Age ${items[0].label}`,
-                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } },
-            y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, callback: v => formatCurrency(v, true) } }
-          }
-        }
-      });
-
-      const retSchedule = schedule.filter(r => r.age >= inp.retireAge);
-      if (cashFlowChartInstance) cashFlowChartInstance.destroy();
-      cashFlowChartInstance = new Chart(cCanvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: retSchedule.map(r => r.age),
+        };
+      } else if (activeChartTab === 'cashflow') {
+        const ret = schedule.filter(r => r.age >= inp.retireAge);
+        data = {
+          labels: ret.map(r => r.age),
           datasets: [
-            {
-              label: 'Portfolio Draw (Net)',
-              data: retSchedule.map(r => Math.max(0, Math.round(isRealDollars ? (r.grossWithdrawalReal - r.estTaxReal) : (r.grossWithdrawalNominal - r.estTaxNominal)))),
-              backgroundColor: isDarkMode ? '#94a3b8' : '#1e293b',
-              stack: 'cf'
-            },
-            {
-              label: 'Social Security',
-              data: retSchedule.map(r => Math.round(isRealDollars ? r.ssReal : r.ssNominal)),
-              backgroundColor: '#14b8a6',
-              stack: 'cf'
-            },
-            {
-              label: 'Tax Paid',
-              data: retSchedule.map(r => Math.round(isRealDollars ? r.estTaxReal : r.estTaxNominal)),
-              backgroundColor: '#f59e0b',
-              stack: 'cf'
-            },
-            {
-              type: 'line',
-              label: 'Total Living + Lump-Sum Need',
-              data: retSchedule.map(r => Math.round(isRealDollars ? r.spendReal : r.spendNominal)),
-              borderColor: '#f43f5e',
-              backgroundColor: '#f43f5e',
-              borderWidth: 2,
-              pointRadius: 0,
-              tension: 0.2
-            }
+            { label: 'Portfolio Draw', data: ret.map(r => Math.max(0, Math.round(isRealDollars ? r.drawReal - r.taxReal : r.drawNom - r.taxNom))), backgroundColor: isDarkMode ? '#94a3b8' : '#1e293b', stack: 's' },
+            { label: 'Social Security', data: ret.map(r => Math.round(isRealDollars ? r.ssReal : r.ssNom)), backgroundColor: '#14b8a6', stack: 's' },
+            { label: 'Tax Paid', data: ret.map(r => Math.round(isRealDollars ? r.taxReal : r.taxNom)), backgroundColor: '#f59e0b', stack: 's' },
+            { type: 'line', label: 'Total Need', data: ret.map(r => Math.round(isRealDollars ? r.spendReal : r.spendNom)), borderColor: '#f43f5e', borderWidth: 2, pointRadius: 0 }
           ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: (items) => `Age ${items[0].label}`,
-                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } },
-            y: { stacked: true, grid: { color: gridColor }, ticks: { color: textColor, callback: v => formatCurrency(v, true) } }
-          }
-        }
-      });
-    }
-
-    function renderLedger(schedule) {
-      const tbody = document.getElementById('ledger-tbody');
-      if (!tbody) return;
-      const fmtCell = (val) => val > 0 ? formatCurrency(val) : '—';
-      tbody.innerHTML = schedule.map(r => {
-        const living = isRealDollars ? r.livingSpendReal : r.livingSpendNominal;
-        const oneTime = isRealDollars ? r.oneTimeSpendReal : r.oneTimeSpendNominal;
-        const aca = isRealDollars ? r.acaSpendReal : r.acaSpendNominal;
-        const ss = isRealDollars ? r.ssReal : r.ssNominal;
-        const netFlow = isRealDollars ? r.grossWithdrawalReal : r.grossWithdrawalNominal;
-        const rmd = isRealDollars ? r.rmdRequiredReal : r.rmdRequiredNominal;
-        const rothConv = isRealDollars ? r.rothConversionReal : r.rothConversionNominal;
-        const tax = isRealDollars ? r.estTaxReal : r.estTaxNominal;
-        const taxable = isRealDollars ? r.endTaxableReal : r.endTaxableNominal;
-        const preTax = isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal;
-        const roth = isRealDollars ? r.endRothReal : r.endRothNominal;
-        const total = isRealDollars ? r.endTotalReal : r.endTotalNominal;
-        const phaseCls = r.phase === 'Go-Go'
-          ? 'text-emerald-700 dark:text-emerald-400'
-          : r.phase === 'Slow-Go'
-          ? 'text-sky-700 dark:text-sky-400'
-          : r.phase === 'No-Go'
-          ? 'text-slate-600 dark:text-slate-300'
-          : 'text-slate-400';
-
-        return `
-          <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/50 transition-colors">
-            <td class="py-1.5 px-1 whitespace-nowrap font-medium text-slate-500 dark:text-slate-400">${r.calendarYear}</td>
-            <td class="py-1.5 px-1 whitespace-nowrap font-bold text-slate-900 dark:text-white">${r.age}</td>
-            <td class="py-1.5 px-1 whitespace-nowrap font-semibold ${phaseCls}">${r.phase}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap">${fmtCell(living)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-indigo-600 dark:text-indigo-400">${fmtCell(oneTime)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap">${fmtCell(aca)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-teal-700 dark:text-teal-400">${fmtCell(ss)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap">${fmtCell(netFlow)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-amber-700 dark:text-amber-400">${fmtCell(rmd)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-emerald-700 dark:text-emerald-400">${fmtCell(rothConv)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-rose-600 dark:text-rose-400">${fmtCell(tax)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-sky-700 dark:text-sky-400">${formatCurrency(taxable)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-amber-700 dark:text-amber-400">${formatCurrency(preTax)}</td>
-            <td class="py-1.5 px-1 text-right whitespace-nowrap text-emerald-700 dark:text-emerald-400">${formatCurrency(roth)}</td>
-            <td class="py-1.5 px-1.5 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">${formatCurrency(total)}</td>
-          </tr>`;
-      }).join('');
-    }
-
-    function recalculateAll() {
-      const inp = getInputs();
-      syncLabels(inp);
-      const results = runProjection(inp);
-      latestSchedule = results.schedule;
-      updateDashboard(inp, results);
-      renderCpaInsights(inp, results);
-      renderCharts(inp, results.schedule);
-      renderLedger(results.schedule);
-      saveStateToStorage();
-    }
-
-    function setDollarMode(realMode) {
-      isRealDollars = realMode;
-      syncDollarButtonsUI();
-      recalculateAll();
-    }
-
-    function applyPreset(key, shouldNotify = false) {
-      const p = PRESETS[key];
-      if (!p) return;
-
-      Object.keys(p).forEach(field => {
-        if (field === 'milestones') return;
-        const el = document.getElementById(field);
-        if (!el) return;
-        if (el.type === 'checkbox') {
-          el.checked = Boolean(p[field]);
-        } else {
-          el.value = p[field];
-        }
-      });
-
-      if (Array.isArray(p.milestones)) {
-        oneTimeMilestones = JSON.parse(JSON.stringify(p.milestones));
+        };
       } else {
-        oneTimeMilestones = [];
+        const ret = schedule.filter(r => r.age >= inp.retireAge);
+        data = {
+          labels: ret.map(r => r.age),
+          datasets: [
+            { label: 'Est. Tax', data: ret.map(r => Math.round(isRealDollars ? r.taxReal : r.taxNom)), backgroundColor: '#f43f5e' },
+            { label: 'Required RMD', data: ret.map(r => Math.round(isRealDollars ? r.rmdReal : r.rmdNom)), backgroundColor: '#f59e0b' },
+            { label: 'Roth Conversion', data: ret.map(r => Math.round(isRealDollars ? r.convReal : r.convNom)), backgroundColor: '#10b981' }
+          ]
+        };
       }
-      renderMilestonesList();
-
-      activePresetKey = key;
-      syncPresetButtonsUI();
-      recalculateAll();
-      if (shouldNotify) {
-        showToast(`Applied ${key.charAt(0).toUpperCase() + key.slice(1)} preset.`);
-      }
+      options = {
+        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => `Age ${i[0].label}`, label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } },
+        scales: { x: { stacked: activeChartTab !== 'tax', grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } }, y: { stacked: activeChartTab !== 'tax', grid: { color: gridColor }, ticks: { color: textColor, callback: v => fmt(v, true) } } }
+      };
+      mainChartInstance = new Chart(canvas.getContext('2d'), { type: 'bar', data, options });
     }
 
-    function toggleAuditPanel() {
-      isAuditOpen = !isAuditOpen;
-      const grid = document.getElementById('cpa-insights-grid');
-      const btn = document.getElementById('toggle-audit-btn');
-      if (isAuditOpen) {
-        grid.classList.remove('hidden');
-        btn.textContent = 'Collapse Findings';
-      } else {
-        grid.classList.add('hidden');
-        btn.textContent = 'Expand Findings';
-      }
-    }
+    function renderDrawer(inp, res) {
+      const bridgeOk = inp.retireAge >= 60 || res.liquidAtRetireReal >= inp.spendGoGo * 5;
+      document.getElementById('cpa-insights-grid').innerHTML = [
+        { t: 'Age 59½ Liquidity Bridge', b: bridgeOk ? 'Covered' : 'Action Needed', d: `Liquid pre-59½ funds at Age ${inp.retireAge}: ${fmt(res.liquidAtRetireReal)}.` },
+        { t: 'SECURE 2.0 RMDs', b: `Age ${res.rmdStartAge}`, d: inp.enableRothLadder ? '5-Year Roth Ladder active to trim future RMDs.' : 'Roth Ladder off; forced RMDs begin automatically.' },
+        { t: 'ACA 400% FPL Cliff', b: res.acaCliffYears ? `${res.acaCliffYears} yrs hit` : 'Safe', d: 'Pre-Medicare MAGI check against ACA subsidy cliff.' },
+        { t: 'Medicare IRMAA', b: res.irmaaYears ? `${res.irmaaYears} yrs hit` : 'Below Tier 1', d: 'Age 65+ MAGI watch for surcharge brackets.' }
+      ].map(c => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700"><div class="flex justify-between font-bold mb-1"><span>${c.t}</span><span class="text-emerald-600 dark:text-emerald-400">${c.b}</span></div><p class="text-slate-500 dark:text-slate-400">${c.d}</p></div>`).join('');
 
-    function toggleLedger() {
-      isLedgerOpen = !isLedgerOpen;
-      const container = document.getElementById('ledger-container');
-      const btn = document.getElementById('toggle-ledger-btn');
-      if (isLedgerOpen) {
-        container.classList.remove('hidden');
-        btn.textContent = 'Collapse Table';
-      } else {
-        container.classList.add('hidden');
-        btn.textContent = 'Expand Table';
-      }
+      document.getElementById('ledger-tbody').innerHTML = res.schedule.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-1.5 px-2 text-slate-500">${r.calendarYear}</td>
+          <td class="py-1.5 px-2 font-bold">${r.age}</td>
+          <td class="py-1.5 px-2">${r.phase}</td>
+          <td class="py-1.5 px-2 text-right">${r.livingReal ? fmt(isRealDollars ? r.livingReal : r.livingNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-indigo-600">${r.oneTimeReal ? fmt(isRealDollars ? r.oneTimeReal : r.oneTimeNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-teal-600">${r.ssReal ? fmt(isRealDollars ? r.ssReal : r.ssNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-amber-600">${r.rmdReal ? fmt(isRealDollars ? r.rmdReal : r.rmdNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-600">${r.convReal ? fmt(isRealDollars ? r.convReal : r.convNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-rose-600">${r.taxReal ? fmt(isRealDollars ? r.taxReal : r.taxNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right font-bold">${fmt(isRealDollars ? r.totalReal : r.totalNom)}</td>
+        </tr>`).join('');
     }
 
     function exportLedgerCSV() {
       if (!latestSchedule.length) return;
-      const modeLabel = isRealDollars ? 'Todays_Dollars' : 'Nominal_Dollars';
-      const headers = [
-        'Year',
-        'Age',
-        'Phase',
-        `Start_Balance_${modeLabel}`,
-        `Living_Spend_${modeLabel}`,
-        `OneTime_Expenses_${modeLabel}`,
-        `ACA_Healthcare_${modeLabel}`,
-        `Total_Net_Spending_${modeLabel}`,
-        `Social_Security_${modeLabel}`,
-        `Gross_Withdrawal_${modeLabel}`,
-        `RMD_Required_${modeLabel}`,
-        `Roth_Conversion_${modeLabel}`,
-        `Taxes_Paid_${modeLabel}`,
-        `Excess_RMD_Reinvested_${modeLabel}`,
-        `End_Taxable_${modeLabel}`,
-        `End_PreTax_${modeLabel}`,
-        `End_Roth_${modeLabel}`,
-        `Total_Ending_${modeLabel}`
-      ];
-
-      const lines = [headers.join(',')];
-      latestSchedule.forEach(r => {
-        const row = [
-          r.calendarYear,
-          r.age,
-          `"${r.phase}"`,
-          Math.round(isRealDollars ? r.startTotalReal : r.startTotalNominal),
-          Math.round(isRealDollars ? r.livingSpendReal : r.livingSpendNominal),
-          Math.round(isRealDollars ? r.oneTimeSpendReal : r.oneTimeSpendNominal),
-          Math.round(isRealDollars ? r.acaSpendReal : r.acaSpendNominal),
-          Math.round(isRealDollars ? r.spendReal : r.spendNominal),
-          Math.round(isRealDollars ? r.ssReal : r.ssNominal),
-          Math.round(isRealDollars ? r.grossWithdrawalReal : r.grossWithdrawalNominal),
-          Math.round(isRealDollars ? r.rmdRequiredReal : r.rmdRequiredNominal),
-          Math.round(isRealDollars ? r.rothConversionReal : r.rothConversionNominal),
-          Math.round(isRealDollars ? r.estTaxReal : r.estTaxNominal),
-          Math.round(isRealDollars ? r.excessRmdReinvestedReal : r.excessRmdReinvestedNominal),
-          Math.round(isRealDollars ? r.endTaxableReal : r.endTaxableNominal),
-          Math.round(isRealDollars ? r.endPreTaxReal : r.endPreTaxNominal),
-          Math.round(isRealDollars ? r.endRothReal : r.endRothNominal),
-          Math.round(isRealDollars ? r.endTotalReal : r.endTotalNominal)
-        ];
-        lines.push(row.join(','));
-      });
-
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `US_Early_Retirement_CPA_Plan_${modeLabel}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('CSV schedule downloaded.');
+      const rows = ['Year,Age,Phase,Living,OneTime,SS,RMD,RothConv,Tax,TotalEnd'];
+      latestSchedule.forEach(r => rows.push([r.calendarYear, r.age, r.phase, Math.round(isRealDollars ? r.livingReal : r.livingNom), Math.round(isRealDollars ? r.oneTimeReal : r.oneTimeNom), Math.round(isRealDollars ? r.ssReal : r.ssNom), Math.round(isRealDollars ? r.rmdReal : r.rmdNom), Math.round(isRealDollars ? r.convReal : r.convNom), Math.round(isRealDollars ? r.taxReal : r.taxNom), Math.round(isRealDollars ? r.totalReal : r.totalNom)].join(',')));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'early_retirement_ledger.csv'; a.click();
+      showToast('CSV exported.');
     }
 
-    // =========================================================================
-    // INITIALIZATION & EVENT BINDING
-    // =========================================================================
+    function recalculateAll() {
+      const inp = getInputs();
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('val-currentAge', inp.currentAge); set('val-retireAge', inp.retireAge); set('val-endAge', inp.endAge);
+      set('val-taxableBasisPct', inp.taxableBasisPct); set('val-stateTaxRate', (inp.stateTaxRate * 100).toFixed(1));
+      set('val-ssAge', inp.ssAge); set('val-nominalReturn', (inp.nominalReturn * 100).toFixed(1)); set('val-inflationRate', (inp.inflationRate * 100).toFixed(1));
+      set('side-total-assets', fmt(inp.taxableBalance + inp.preTaxBalance + inp.rothBalance, true));
+
+      document.getElementById('dock-retire').value = inp.retireAge; set('dock-val-retire', inp.retireAge);
+      document.getElementById('dock-spend').value = Math.min(250000, Math.max(30000, inp.spendGoGo)); set('dock-val-spend', fmt(inp.spendGoGo) + '/yr');
+      document.getElementById('dock-return').value = (inp.nominalReturn * 100).toFixed(1); set('dock-val-return', (inp.nominalReturn * 100).toFixed(1));
+
+      const res = runProjection(inp);
+      latestSchedule = res.schedule;
+
+      const yrCount = res.schedule.length;
+      set('header-ledger-count', `${yrCount} yrs`);
+      set('ledger-strip-summary', `${res.schedule[0]?.calendarYear ?? CURRENT_CALENDAR_YEAR}–${res.schedule[yrCount - 1]?.calendarYear ?? CURRENT_CALENDAR_YEAR} (Ages ${inp.currentAge}–${inp.endAge}) · Click to inspect every year`);
+
+      const endBal = isRealDollars ? res.finalReal : res.finalNom;
+      document.getElementById('hero-verdict').innerHTML = res.finalReal >= 0
+        ? `You're on track to retire at <span class="text-emerald-600 dark:text-emerald-400">${inp.retireAge}</span>`
+        : `Shortfall projected before age <span class="text-rose-600 dark:text-rose-400">${inp.endAge}</span>`;
+      document.getElementById('hero-subline').innerHTML = `Estimated ending balance of <strong class="text-slate-900 dark:text-white">${fmt(endBal)}</strong> at age ${inp.endAge} (${isRealDollars ? "today's" : 'future'} dollars).`;
+      document.getElementById('pill-status').textContent = res.finalReal >= 0 ? '● Funded' : '● Shortfall';
+      document.getElementById('pill-bridge').textContent = (inp.retireAge >= 60 || res.liquidAtRetireReal >= inp.spendGoGo * 5) ? 'Bridge OK' : 'Needs Ladder';
+      document.getElementById('pill-rmd').textContent = `Required Withdrawals: Age ${res.rmdStartAge}`;
+      document.getElementById('pill-tax').textContent = `Eff. Tax: ${res.effTax.toFixed(1)}%`;
+
+      renderRibbon(inp);
+      renderMainChart(inp, res.schedule);
+      renderDrawer(inp, res);
+      saveStateToStorage();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      // Attach input listeners to all primary plan fields
       PLAN_FIELD_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
-        el.addEventListener(evt, () => {
-          activePresetKey = '';
-          syncPresetButtonsUI();
-          recalculateAll();
-        });
+        const el = document.getElementById(id); if (!el) return;
+        el.addEventListener((el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input', recalculateAll);
       });
-
-      // Attach listeners to V2 Quick Scenario Levers
-      const bindQuickLever = (quickId, targetId) => {
-        const q = document.getElementById(quickId);
-        const t = document.getElementById(targetId);
-        if (!q || !t) return;
-        q.addEventListener('input', () => {
-          t.value = q.value;
-          activePresetKey = '';
-          syncPresetButtonsUI();
-          recalculateAll();
-        });
-      };
-      bindQuickLever('v2-quick-retireAge', 'retireAge');
-      bindQuickLever('v2-quick-spendGoGo', 'spendGoGo');
-      bindQuickLever('v2-quick-nominalReturn', 'nominalReturn');
-
-      // Restore cached session if available, otherwise respect system dark preference on fresh visit
-      const restored = loadStateFromStorage();
-      if (!restored) {
-        renderMilestonesList();
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          isDarkMode = true;
-          applyDarkModeUI();
-        }
+      [['dock-retire', 'retireAge'], ['dock-spend', 'spendGoGo'], ['dock-return', 'nominalReturn']].forEach(([d, t]) => {
+        document.getElementById(d).addEventListener('input', e => { document.getElementById(t).value = e.target.value; recalculateAll(); });
+      });
+      if (!loadStateFromStorage() && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+        isDarkMode = true; document.documentElement.classList.add('dark');
+        document.getElementById('icon-sun').classList.remove('hidden'); document.getElementById('icon-moon').classList.add('hidden');
       }
-
       recalculateAll();
     });
   </script>

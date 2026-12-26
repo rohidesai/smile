@@ -481,6 +481,9 @@
                 <th class="py-2 px-2 text-right">Living</th>
                 <th class="py-2 px-2 text-right">1-Time</th>
                 <th class="py-2 px-2 text-right">SS</th>
+                <th class="py-2 px-2 text-right text-sky-700 dark:text-sky-400">From Taxable</th>
+                <th class="py-2 px-2 text-right text-amber-700 dark:text-amber-400">From Pre-Tax</th>
+                <th class="py-2 px-2 text-right text-emerald-700 dark:text-emerald-400">From Roth</th>
                 <th class="py-2 px-2 text-right">RMD</th>
                 <th class="py-2 px-2 text-right">Roth Conv.</th>
                 <th class="py-2 px-2 text-right">Est. Tax</th>
@@ -729,13 +732,14 @@
         const spendReal = living + aca + oneTime, ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
 
         let drawNom = 0, rmdNom = 0, convNom = 0, taxNom = 0;
+        let fTax = 0, fPre = 0, fRoth = 0;
         if (!isRet) {
           taxable += inp.taxableContrib * inf; preTax += inp.retirementContrib * 0.7 * inf; roth += inp.retirementContrib * 0.3 * inf;
-          if (oneTime > 0) { const ft = Math.min(taxable, oneTime * inf); taxable -= ft; drawNom += ft; }
+          if (oneTime > 0) { fTax = Math.min(taxable, oneTime * inf); taxable -= fTax; drawNom += fTax; }
         } else {
           if (age >= rmdStartAge && preTax > 0) rmdNom = preTax / (IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8);
           const netNeed = Math.max(0, (spendReal - ssReal) * inf);
-          let fPre = Math.min(preTax, rmdNom), rem = Math.max(0, netNeed - fPre), fTax = 0, fRoth = 0;
+          fPre = Math.min(preTax, rmdNom); let rem = Math.max(0, netNeed - fPre);
           if (rmdNom > netNeed) taxable += (rmdNom - netNeed);
           if (rem > 0) {
             if (age < 60) { fTax = Math.min(taxable, rem); rem -= fTax; fRoth = Math.min(roth, rem); rem -= fRoth; if (rem > 0) fPre += Math.min(preTax - fPre, rem); }
@@ -760,7 +764,11 @@
           calendarYear: CURRENT_CALENDAR_YEAR + y, age, phase,
           livingReal: living, livingNom: living * inf, oneTimeReal: oneTime, oneTimeNom: oneTime * inf,
           spendReal, spendNom: spendReal * inf, ssReal, ssNom: ssReal * inf,
-          drawReal: drawNom / inf, drawNom, rmdReal: rmdNom / inf, rmdNom,
+          drawReal: drawNom / inf, drawNom,
+          fromTaxableReal: fTax / inf, fromTaxableNom: fTax,
+          fromPreTaxReal: fPre / inf, fromPreTaxNom: fPre,
+          fromRothReal: fRoth / inf, fromRothNom: fRoth,
+          rmdReal: rmdNom / inf, rmdNom,
           convReal: convNom / inf, convNom, taxReal: taxNom / inf, taxNom,
           taxableReal: taxable / inf, taxableNom: taxable, preTaxReal: preTax / inf, preTaxNom: preTax,
           rothReal: roth / inf, rothNom: roth, totalReal: (taxable + preTax + roth) / inf, totalNom: taxable + preTax + roth
@@ -866,6 +874,9 @@
           <td class="py-1.5 px-2 text-right">${r.livingReal ? fmt(isRealDollars ? r.livingReal : r.livingNom) : '—'}</td>
           <td class="py-1.5 px-2 text-right text-indigo-600">${r.oneTimeReal ? fmt(isRealDollars ? r.oneTimeReal : r.oneTimeNom) : '—'}</td>
           <td class="py-1.5 px-2 text-right text-teal-600">${r.ssReal ? fmt(isRealDollars ? r.ssReal : r.ssNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-sky-600 dark:text-sky-400 font-medium">${r.fromTaxableReal ? fmt(isRealDollars ? r.fromTaxableReal : r.fromTaxableNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-amber-600 dark:text-amber-400 font-medium">${r.fromPreTaxReal ? fmt(isRealDollars ? r.fromPreTaxReal : r.fromPreTaxNom) : '—'}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-600 dark:text-emerald-400 font-medium">${r.fromRothReal ? fmt(isRealDollars ? r.fromRothReal : r.fromRothNom) : '—'}</td>
           <td class="py-1.5 px-2 text-right text-amber-600">${r.rmdReal ? fmt(isRealDollars ? r.rmdReal : r.rmdNom) : '—'}</td>
           <td class="py-1.5 px-2 text-right text-emerald-600">${r.convReal ? fmt(isRealDollars ? r.convReal : r.convNom) : '—'}</td>
           <td class="py-1.5 px-2 text-right text-rose-600">${r.taxReal ? fmt(isRealDollars ? r.taxReal : r.taxNom) : '—'}</td>
@@ -875,8 +886,8 @@
 
     function exportLedgerCSV() {
       if (!latestSchedule.length) return;
-      const rows = ['Year,Age,Phase,Living,OneTime,SS,RMD,RothConv,Tax,TotalEnd'];
-      latestSchedule.forEach(r => rows.push([r.calendarYear, r.age, r.phase, Math.round(isRealDollars ? r.livingReal : r.livingNom), Math.round(isRealDollars ? r.oneTimeReal : r.oneTimeNom), Math.round(isRealDollars ? r.ssReal : r.ssNom), Math.round(isRealDollars ? r.rmdReal : r.rmdNom), Math.round(isRealDollars ? r.convReal : r.convNom), Math.round(isRealDollars ? r.taxReal : r.taxNom), Math.round(isRealDollars ? r.totalReal : r.totalNom)].join(',')));
+      const rows = ['Year,Age,Phase,Living,OneTime,SS,FromTaxable,FromPreTax,FromRoth,RMD,RothConv,Tax,TotalEnd'];
+      latestSchedule.forEach(r => rows.push([r.calendarYear, r.age, r.phase, Math.round(isRealDollars ? r.livingReal : r.livingNom), Math.round(isRealDollars ? r.oneTimeReal : r.oneTimeNom), Math.round(isRealDollars ? r.ssReal : r.ssNom), Math.round(isRealDollars ? r.fromTaxableReal : r.fromTaxableNom), Math.round(isRealDollars ? r.fromPreTaxReal : r.fromPreTaxNom), Math.round(isRealDollars ? r.fromRothReal : r.fromRothNom), Math.round(isRealDollars ? r.rmdReal : r.rmdNom), Math.round(isRealDollars ? r.convReal : r.convNom), Math.round(isRealDollars ? r.taxReal : r.taxNom), Math.round(isRealDollars ? r.totalReal : r.totalNom)].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'early_retirement_ledger.csv'; a.click();
       showToast('CSV exported.');
     }

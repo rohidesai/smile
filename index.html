@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Private Smile Canvas</title>
+  <title>Early Retirement Studio V3 | Private Wealth Canvas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -87,6 +87,16 @@
 
       <!-- Right: Save/Load JSON, CPA Drawer Button, Theme -->
       <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openHelpModal()" title="How to use this planner"
+          class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span>How to Use</span>
+        </button>
+
+        <button type="button" onclick="autoSolveSpendingSmile()" title="Automatically find the max sustainable spending that leaves your target legacy balance"
+          class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">
+          <span>⚡ Solve Legacy</span>
+        </button>
+
         <button type="button" onclick="exportScenarioJSON()" title="Export JSON"
           class="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           Export
@@ -349,7 +359,7 @@
             <input type="range" id="dock-spend" min="30000" max="250000" step="2500" value="85000" class="w-full" />
           </div>
 
-          <div class="md:col-span-2">
+          <div class="md:col-span-3">
             <div class="flex justify-between text-[11px] text-slate-300 mb-1">
               <span>Return</span>
               <span class="font-bold text-white tabular-nums"><span id="dock-val-return">7.5</span>%</span>
@@ -357,16 +367,15 @@
             <input type="range" id="dock-return" min="3" max="11" step="0.1" value="7.5" class="w-full" />
           </div>
 
-          <div class="md:col-span-4 flex items-center gap-2">
-            <div class="relative flex-1">
+          <div class="md:col-span-3">
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>Target Legacy (End $)</span>
+            </div>
+            <div class="relative">
               <span class="absolute inset-y-0 left-2.5 flex items-center text-slate-400 text-xs">$</span>
               <input type="number" id="targetLegacyBalance" value="100000" step="25000" min="0" title="Target Legacy Balance at Horizon"
-                class="w-full pl-6 pr-2 py-2 text-xs font-bold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
+                class="w-full pl-6 pr-2 py-1.5 text-xs font-bold text-white bg-slate-800 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
             </div>
-            <button type="button" onclick="autoSolveSpendingSmile()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold whitespace-nowrap transition shadow-sm">
-              ⚡ Solve Legacy
-            </button>
           </div>
         </div>
       </section>
@@ -397,30 +406,72 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. SLIDE-OVER CPA PROOF & LEDGER DRAWER                               -->
+  <!-- 4. HOW TO USE MODAL (PLAIN-LANGUAGE GUIDE)                            -->
   <!-- ===================================================================== -->
-  <div id="drawer-backdrop" onclick="closeCpaDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40"></div>
-  <aside id="cpa-drawer" class="fixed top-0 right-0 h-full w-full max-w-4xl bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 z-50 flex flex-col">
-    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+  <div id="help-modal-backdrop" onclick="closeHelpModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">How to Use RetireStudio</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Simple 4-step guide in plain English</p>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold text-sm transition">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="font-bold text-slate-900 dark:text-white mb-0.5">1. Enter Your Life & Savings (Left Sidebar)</div>
+          <p>Open each accordion section on the left to plug in your <strong>age</strong>, <strong>current accounts</strong> (Taxable, 401k/IRA, Roth), <strong>annual savings</strong>, and any <strong>one-time expenses</strong> like college or big trips.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="font-bold text-slate-900 dark:text-white mb-0.5">2. Use "⚡ Solve Legacy" to Find Your Safe Spending</div>
+          <p>Not sure how much you can spend each year? Enter how much money you want left at the end (e.g. <strong>$100,000</strong> in the bottom bar), then click <strong>⚡ Solve Legacy</strong> at the top. The planner automatically calculates the highest sustainable spending across your <em>Go-Go</em>, <em>Slow-Go</em>, and <em>No-Go</em> years.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="font-bold text-slate-900 dark:text-white mb-0.5">3. Play With "What-If" Sliders</div>
+          <p>Drag <strong>Retire Age</strong>, <strong>Go-Go Spend</strong>, or <strong>Expected Return</strong> in the dark bar below the chart to see instantly if your plan stays green (<strong>● Funded</strong>) or runs short.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="font-bold text-slate-900 dark:text-white mb-0.5">4. Inspect Taxes & Every Year in "Ledger" or "CPA Proof"</div>
+          <p>Click <strong>Ledger</strong> in the top bar for the full year-by-year spreadsheet (with CSV export), or <strong>CPA Proof →</strong> for plain-English checks on Age 59½ access, Required Minimum Distributions (RMDs), and ACA/Medicare thresholds.</p>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeHelpModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Got it, let's plan!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. SLIDE-OVER CPA PROOF & YEAR-BY-YEAR LEDGER DRAWER                  -->
+  <!-- ===================================================================== -->
+  <div id="drawer-backdrop" onclick="closeCpaDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40"></div>
+  <aside id="cpa-drawer" class="fixed top-0 right-0 h-full w-full max-w-4xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-50 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
       <div>
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">Senior CPA Tax Audit & Year-by-Year Ledger</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">2026 Federal/State tax engine, SECURE 2.0 RMDs & ACA/IRMAA cliff alerts</p>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">CPA Proof &amp; Year-by-Year Ledger</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">2026 tax brackets, SECURE 2.0 RMDs, ACA/IRMAA alerts &amp; full distribution schedule</p>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Export CSV</button>
-        <button type="button" onclick="closeCpaDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white transition">✕</button>
+        <button type="button" onclick="exportLedgerCSV()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Export CSV
+        </button>
+        <button type="button" onclick="closeCpaDrawer()" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold text-sm transition">✕</button>
       </div>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-5 space-y-5">
-      <div id="drawer-audit-section">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">CPA Tax Audit Findings</h3>
-        <div id="cpa-insights-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-      </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <!-- Senior CPA Audit Cards -->
+      <section id="drawer-audit-section">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Senior CPA Audit Findings</h3>
+        <div id="cpa-insights-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <!-- Populated dynamically by renderDrawer() -->
+        </div>
+      </section>
 
-      <div id="drawer-ledger-section">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Year-by-Year Ledger</h3>
-        <div class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+      <!-- Full Year-by-Year CPA Ledger -->
+      <section id="drawer-ledger-section">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Year-by-Year Distribution Ledger</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
           <table class="w-full text-left border-collapse text-[11px] tabular-nums">
             <thead class="bg-slate-50 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800">
               <tr>
@@ -433,13 +484,15 @@
                 <th class="py-2 px-2 text-right">RMD</th>
                 <th class="py-2 px-2 text-right">Roth Conv.</th>
                 <th class="py-2 px-2 text-right">Est. Tax</th>
-                <th class="py-2 px-2 text-right">Total</th>
+                <th class="py-2 px-2 text-right">Total End</th>
               </tr>
             </thead>
-            <tbody id="ledger-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            <tbody id="ledger-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
+              <!-- Populated dynamically by renderDrawer() -->
+            </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   </aside>
 
@@ -520,6 +573,15 @@
     function closeCpaDrawer() {
       document.getElementById('cpa-drawer').classList.remove('open');
       document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+
+    function openHelpModal() {
+      const m = document.getElementById('help-modal-backdrop');
+      if (m) m.classList.remove('hidden');
+    }
+    function closeHelpModal() {
+      const m = document.getElementById('help-modal-backdrop');
+      if (m) m.classList.add('hidden');
     }
 
     function toggleDarkMode() {

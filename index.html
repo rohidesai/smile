@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Private Wealth Canvas</title>
+  <title>Early Retirement Studio V3 | Private Wealth Canvas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -77,15 +77,8 @@
         </div>
       </div>
 
-      <!-- Center: Preset Selector & Dollar Basis -->
+      <!-- Center: Dollar Basis Toggle -->
       <div class="hidden md:flex items-center gap-2">
-        <select id="presetSelect" onchange="applyPreset(this.value, true)"
-          class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="aggressive">Preset: Aggressive FIRE (45)</option>
-          <option value="balanced" selected>Preset: Balanced (52)</option>
-          <option value="fat">Preset: Fat FIRE (55)</option>
-        </select>
-
         <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
           <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-2.5 py-1 rounded-md font-semibold bg-emerald-600 text-white transition">Today's $</button>
           <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300 transition">Future $</button>
@@ -114,12 +107,6 @@
           Import
         </button>
         <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
-
-        <button type="button" onclick="openCpaDrawer('ledger')"
-          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
-          <span>Ledger</span>
-          <span id="header-ledger-count" class="hidden sm:inline-block px-1.5 py-0.2 rounded bg-emerald-950/40 text-[10px] tabular-nums">0 yrs</span>
-        </button>
 
         <button type="button" onclick="openCpaDrawer('audit')"
           class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/60 shadow-sm transition">
@@ -351,13 +338,68 @@
       <!-- UNIFIED INTERACTIVE CHART STAGE -->
       <section class="flex-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+          <div class="inline-flex flex-wrap bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
             <button type="button" data-ctab="portfolio" onclick="setChartTab('portfolio')" class="chart-tab active px-3 py-1.5 rounded-lg transition">Portfolio by Bucket</button>
             <button type="button" data-ctab="cashflow" onclick="setChartTab('cashflow')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Cash Flow & Smile</button>
             <button type="button" data-ctab="tax" onclick="setChartTab('tax')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Tax & RMD Drag</button>
             <button type="button" data-ctab="phase" onclick="setChartTab('phase')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">By Phase</button>
+            <button type="button" data-ctab="projection" onclick="setChartTab('projection')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Projection</button>
           </div>
           <span id="chart-legend-note" class="text-[11px] text-slate-400">Taxable · Pre-Tax · Roth</span>
+        </div>
+
+        <!-- Dedicated Projection Input & Verdict Bar (shown only on Projection tab) -->
+        <div id="projection-panel" class="hidden mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+        <!-- Dedicated Projection Summary & Verdict Bar (synced from Steps 1–4) -->
+        <div id="projection-panel" class="hidden mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Net Worth (Step 2)</div>
+              <div id="proj-stat-nw" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$950K</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Annual Savings (Step 2)</div>
+              <div id="proj-stat-savings" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$60.5K/yr</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Real Return (Step 4)</div>
+              <div id="proj-stat-return" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">+4.9%/yr</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Avg. Phase Spend</div>
+              <div id="proj-stat-spend" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums mt-0.5">$73K/yr</div>
+            </div>
+          </div>
+
+          <!-- Spend by Phase Inputs for Projection Only -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div>
+              <label for="proj-gogo" class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Go-Go Spend ($/yr)</label>
+              <input type="number" id="proj-gogo" value="85000" step="2500" min="0" oninput="onProjSpendInput()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="proj-slowgo" class="block text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">Slow-Go Spend ($/yr)</label>
+              <input type="number" id="proj-slowgo" value="75000" step="2500" min="0" oninput="onProjSpendInput()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-sky-300 dark:border-sky-700 font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label for="proj-nogo" class="block text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">No-Go Spend ($/yr)</label>
+              <input type="number" id="proj-nogo" value="60000" step="2500" min="0" oninput="onProjSpendInput()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-xs">
+            <div id="proj-verdict" class="font-bold text-slate-900 dark:text-white">
+              Calculating earliest retirement age…
+            </div>
+            <div id="proj-fire-number" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+              FIRE Target (25× Spend): $2.13M
+            </div>
+          </div>
         </div>
 
         <div class="relative w-full h-[320px] sm:h-[360px]">
@@ -645,11 +687,29 @@
         portfolio: 'Taxable · Pre-Tax · Roth',
         cashflow: 'Portfolio Draw · Social Security · Tax · Total Need',
         tax: 'Annual Est. Tax · Required RMDs · Roth Conversions',
-        phase: 'Avg Spending per Year by Phase (Living + 1-Time)'
+        phase: 'Avg Spending per Year by Phase (Living + 1-Time)',
+        projection: 'Net Worth Growth vs. FIRE Target (25× Avg. Phase Spend)'
       };
       document.getElementById('chart-legend-note').textContent = notes[tab] || '';
       const phaseGrid = document.getElementById('phase-amounts-grid');
       if (phaseGrid) phaseGrid.classList.toggle('hidden', tab !== 'phase');
+      const projPanel = document.getElementById('projection-panel');
+      if (projPanel) projPanel.classList.toggle('hidden', tab !== 'projection');
+      if (tab === 'projection') syncProjSpendFromMain();
+      if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
+    }
+
+    function syncProjSpendFromMain() {
+      const inp = getInputs();
+      const g = document.getElementById('proj-gogo');
+      const s = document.getElementById('proj-slowgo');
+      const n = document.getElementById('proj-nogo');
+      if (g) g.value = inp.spendGoGo;
+      if (s) s.value = inp.spendSlowGo;
+      if (n) n.value = inp.spendNoGo;
+    }
+
+    function onProjSpendInput() {
       if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
     }
 
@@ -930,6 +990,58 @@
             { label: '1-Time Milestones / yr', data: totals.map(t => t.oneTimePerYr), backgroundColor: '#6366f1', stack: 'p' }
           ]
         };
+      } else if (activeChartTab === 'projection') {
+        const nw = inp.taxableBalance + inp.preTaxBalance + inp.rothBalance;
+        const projGoGo = Math.max(0, parseFloat(document.getElementById('proj-gogo')?.value) || inp.spendGoGo);
+        const projSlowGo = Math.max(0, parseFloat(document.getElementById('proj-slowgo')?.value) || inp.spendSlowGo);
+        const projNoGo = Math.max(0, parseFloat(document.getElementById('proj-nogo')?.value) || inp.spendNoGo);
+        const avgPhaseSpend = Math.max(1000, Math.round((projGoGo + projSlowGo + projNoGo) / 3));
+        const savings = inp.taxableContrib + inp.retirementContrib;
+        const realRet = (1 + inp.nominalReturn) / (1 + inp.inflationRate) - 1;
+        const fireTarget = avgPhaseSpend * 25;
+
+        const setStat = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setStat('proj-stat-nw', fmt(nw, true));
+        setStat('proj-stat-spend', `${fmt(avgPhaseSpend, true)}/yr`);
+        setStat('proj-stat-savings', `${fmt(savings, true)}/yr`);
+        setStat('proj-stat-return', `${realRet >= 0 ? '+' : ''}${(realRet * 100).toFixed(1)}%/yr`);
+
+        const ages = [];
+        const nwSeries = [];
+        const targetSeries = [];
+        let bal = nw;
+        let retireYr = null;
+        for (let y = 0; y <= 40; y++) {
+          const age = inp.currentAge + y;
+          ages.push(age);
+          nwSeries.push(Math.round(bal));
+          targetSeries.push(Math.round(fireTarget));
+          if (retireYr === null && bal >= fireTarget) retireYr = y;
+          bal = bal * (1 + realRet) + savings;
+        }
+
+        const verdictEl = document.getElementById('proj-verdict');
+        const fireEl = document.getElementById('proj-fire-number');
+        if (fireEl) fireEl.textContent = `FIRE Target (25× Avg. Spend): ${fmt(fireTarget, true)}`;
+        if (verdictEl) {
+          if (retireYr === 0) {
+            verdictEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">You can retire right now!</span> (Net worth already meets 25× spend)`;
+          } else if (retireYr !== null) {
+            const retAge = inp.currentAge + retireYr;
+            const retCalYr = CURRENT_CALENDAR_YEAR + retireYr;
+            verdictEl.innerHTML = `Earliest retirement: <span class="text-emerald-600 dark:text-emerald-400">Age ${retAge} (${retCalYr})</span> — in ${retireYr} ${retireYr === 1 ? 'year' : 'years'}`;
+          } else {
+            verdictEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">40+ years</span> at current savings &amp; return rate`;
+          }
+        }
+
+        data = {
+          labels: ages,
+          datasets: [
+            { type: 'line', label: 'Projected Net Worth', data: nwSeries, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, borderWidth: 2.5, pointRadius: 0, tension: 0.2 },
+            { type: 'line', label: 'FIRE Target (25×)', data: targetSeries, borderColor: '#f59e0b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0 }
+          ]
+        };
       } else {
         const ret = schedule.filter(r => r.age >= inp.retireAge);
         data = {
@@ -943,10 +1055,10 @@
       }
       options = {
         responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { display: activeChartTab === 'phase', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { title: i => activeChartTab === 'phase' ? i[0].label : `Age ${i[0].label}`, label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } },
+        plugins: { legend: { display: activeChartTab === 'phase' || activeChartTab === 'projection', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { title: i => activeChartTab === 'phase' ? i[0].label : `Age ${i[0].label}`, label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } },
         scales: { x: { stacked: activeChartTab === 'portfolio' || activeChartTab === 'cashflow' || activeChartTab === 'phase', grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } }, y: { stacked: activeChartTab === 'portfolio' || activeChartTab === 'cashflow' || activeChartTab === 'phase', grid: { color: gridColor }, ticks: { color: textColor, callback: v => fmt(v, true) } } }
       };
-      mainChartInstance = new Chart(canvas.getContext('2d'), { type: 'bar', data, options });
+      mainChartInstance = new Chart(canvas.getContext('2d'), { type: activeChartTab === 'projection' ? 'line' : 'bar', data, options });
     }
 
     function renderDrawer(inp, res) {

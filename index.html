@@ -49,6 +49,13 @@
     /* Segmented chart tab */
     .chart-tab.active { background: #0f172a; color: #fff; }
     html.dark .chart-tab.active { background: #10b981; color: #042f2e; }
+
+    /* First-time user gentle flicker/pulse around How to Use */
+    @keyframes guidePulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.72), 0 0 0 0 rgba(16, 185, 129, 0.35); border-color: #10b981; }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0), 0 0 12px 2px rgba(16, 185, 129, 0.55); border-color: #34d399; }
+    }
+    .guide-attention { animation: guidePulseRing 1.6s ease-in-out infinite; }
   </style>
 </head>
 
@@ -87,8 +94,9 @@
 
       <!-- Right: Save/Load JSON, CPA Drawer Button, Theme -->
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openHelpModal()" title="How to use this planner"
-          class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button type="button" id="how-to-use-btn" onclick="openHelpModal()" title="How to use this planner"
+          class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 shadow-sm transition">
+          <span class="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] leading-none">?</span>
           <span>How to Use</span>
         </button>
 
@@ -298,6 +306,22 @@
     <!-- RIGHT: EXECUTIVE STORY CANVAS -->
     <main class="flex-1 p-4 sm:p-6 flex flex-col gap-4 min-w-0">
 
+      <!-- FIRST-TIME USER QUICK-START BANNER -->
+      <div id="first-time-banner" class="hidden rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-emerald-950 dark:text-emerald-100">
+          <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[11px] shrink-0">?</span>
+          <span><strong>New here?</strong> Start with your savings on the left, then click <strong>⚡ Solve Legacy</strong> at the top to see your safe spending.</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openHelpModal()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+            Show 4-Step Guide
+          </button>
+          <button type="button" onclick="dismissWelcomeBanner()" aria-label="Dismiss guide banner" class="px-1.5 py-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
       <!-- HERO VERDICT CARD -->
       <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm">
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
@@ -331,6 +355,7 @@
             <button type="button" data-ctab="portfolio" onclick="setChartTab('portfolio')" class="chart-tab active px-3 py-1.5 rounded-lg transition">Portfolio by Bucket</button>
             <button type="button" data-ctab="cashflow" onclick="setChartTab('cashflow')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Cash Flow & Smile</button>
             <button type="button" data-ctab="tax" onclick="setChartTab('tax')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">Tax & RMD Drag</button>
+            <button type="button" data-ctab="phase" onclick="setChartTab('phase')" class="chart-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">By Phase</button>
           </div>
           <span id="chart-legend-note" class="text-[11px] text-slate-400">Taxable · Pre-Tax · Roth</span>
         </div>
@@ -585,6 +610,15 @@
     function closeHelpModal() {
       const m = document.getElementById('help-modal-backdrop');
       if (m) m.classList.add('hidden');
+      dismissWelcomeBanner();
+    }
+
+    function dismissWelcomeBanner() {
+      const b = document.getElementById('first-time-banner');
+      if (b) b.classList.add('hidden');
+      const btn = document.getElementById('how-to-use-btn');
+      if (btn) btn.classList.remove('guide-attention');
+      try { localStorage.setItem('retirestudio_v3_seen_guide', '1'); } catch (e) {}
     }
 
     function toggleDarkMode() {
@@ -606,7 +640,12 @@
     function setChartTab(tab) {
       activeChartTab = tab;
       document.querySelectorAll('.chart-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-ctab') === tab));
-      const notes = { portfolio: 'Taxable · Pre-Tax · Roth', cashflow: 'Portfolio Draw · Social Security · Tax · Total Need', tax: 'Annual Est. Tax · Required RMDs · Roth Conversions' };
+      const notes = {
+        portfolio: 'Taxable · Pre-Tax · Roth',
+        cashflow: 'Portfolio Draw · Social Security · Tax · Total Need',
+        tax: 'Annual Est. Tax · Required RMDs · Roth Conversions',
+        phase: 'Cumulative Living · 1-Time · Tax · Social Security per Life Phase'
+      };
       document.getElementById('chart-legend-note').textContent = notes[tab] || '';
       if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
     }
@@ -816,15 +855,14 @@
       const textColor = isDarkMode ? '#cbd5e1' : '#475569';
       const gridColor = isDarkMode ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)';
       if (mainChartInstance) mainChartInstance.destroy();
-
       let data, options;
       if (activeChartTab === 'portfolio') {
         data = {
           labels: schedule.map(r => r.age),
           datasets: [
-            { label: 'Taxable', data: schedule.map(r => Math.round(isRealDollars ? r.taxableReal : r.taxableNom)), backgroundColor: '#0ea5e9', stack: 's' },
-            { label: 'Pre-Tax', data: schedule.map(r => Math.round(isRealDollars ? r.preTaxReal : r.preTaxNom)), backgroundColor: '#f59e0b', stack: 's' },
-            { label: 'Roth', data: schedule.map(r => Math.round(isRealDollars ? r.rothReal : r.rothNom)), backgroundColor: '#10b981', stack: 's' }
+            { label: 'Taxable', data: schedule.map(r => Math.round(isRealDollars ? r.taxableReal : r.taxableNom)), backgroundColor: '#0ea5e9', stack: 'b' },
+            { label: 'Pre-Tax', data: schedule.map(r => Math.round(isRealDollars ? r.preTaxReal : r.preTaxNom)), backgroundColor: '#f59e0b', stack: 'b' },
+            { label: 'Roth', data: schedule.map(r => Math.round(isRealDollars ? r.rothReal : r.rothNom)), backgroundColor: '#10b981', stack: 'b' }
           ]
         };
       } else if (activeChartTab === 'cashflow') {
@@ -832,10 +870,32 @@
         data = {
           labels: ret.map(r => r.age),
           datasets: [
-            { label: 'Portfolio Draw', data: ret.map(r => Math.max(0, Math.round(isRealDollars ? r.drawReal - r.taxReal : r.drawNom - r.taxNom))), backgroundColor: isDarkMode ? '#94a3b8' : '#1e293b', stack: 's' },
-            { label: 'Social Security', data: ret.map(r => Math.round(isRealDollars ? r.ssReal : r.ssNom)), backgroundColor: '#14b8a6', stack: 's' },
-            { label: 'Tax Paid', data: ret.map(r => Math.round(isRealDollars ? r.taxReal : r.taxNom)), backgroundColor: '#f59e0b', stack: 's' },
-            { type: 'line', label: 'Total Need', data: ret.map(r => Math.round(isRealDollars ? r.spendReal : r.spendNom)), borderColor: '#f43f5e', borderWidth: 2, pointRadius: 0 }
+            { label: 'Portfolio Draw (Net)', data: ret.map(r => Math.max(0, Math.round(isRealDollars ? (r.drawReal - r.taxReal) : (r.drawNom - r.taxNom)))), backgroundColor: isDarkMode ? '#94a3b8' : '#1e293b', stack: 'c' },
+            { label: 'Social Security', data: ret.map(r => Math.round(isRealDollars ? r.ssReal : r.ssNom)), backgroundColor: '#14b8a6', stack: 'c' },
+            { label: 'Tax Paid', data: ret.map(r => Math.round(isRealDollars ? r.taxReal : r.taxNom)), backgroundColor: '#f59e0b', stack: 'c' },
+            { type: 'line', label: 'Total Need', data: ret.map(r => Math.round(isRealDollars ? r.spendReal : r.spendNom)), borderColor: '#f43f5e', backgroundColor: '#f43f5e', borderWidth: 2, pointRadius: 0, tension: 0.2 }
+          ]
+        };
+      } else if (activeChartTab === 'phase') {
+        const phases = ['Accum.', 'Go-Go', 'Slow-Go', 'No-Go'];
+        const totals = phases.map(p => {
+          const rows = schedule.filter(r => r.phase === p);
+          const sum = (realK, nomK) => Math.round(rows.reduce((acc, r) => acc + (isRealDollars ? r[realK] : r[nomK]), 0));
+          return {
+            label: `${p} (${rows.length}y)`,
+            living: sum('livingReal', 'livingNom'),
+            oneTime: sum('oneTimeReal', 'oneTimeNom'),
+            tax: sum('taxReal', 'taxNom'),
+            ss: sum('ssReal', 'ssNom')
+          };
+        });
+        data = {
+          labels: totals.map(t => t.label),
+          datasets: [
+            { label: 'Living Spend', data: totals.map(t => t.living), backgroundColor: '#10b981', stack: 'p' },
+            { label: '1-Time Milestones', data: totals.map(t => t.oneTime), backgroundColor: '#6366f1', stack: 'p' },
+            { label: 'Est. Tax Paid', data: totals.map(t => t.tax), backgroundColor: '#f43f5e', stack: 'p' },
+            { label: 'Social Security Offset', data: totals.map(t => t.ss), backgroundColor: '#14b8a6' }
           ]
         };
       } else {
@@ -851,8 +911,8 @@
       }
       options = {
         responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => `Age ${i[0].label}`, label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } },
-        scales: { x: { stacked: activeChartTab !== 'tax', grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } }, y: { stacked: activeChartTab !== 'tax', grid: { color: gridColor }, ticks: { color: textColor, callback: v => fmt(v, true) } } }
+        plugins: { legend: { display: activeChartTab === 'phase', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { title: i => activeChartTab === 'phase' ? i[0].label : `Age ${i[0].label}`, label: c => `${c.dataset.label}: ${fmt(c.raw)}` } } },
+        scales: { x: { stacked: activeChartTab === 'portfolio' || activeChartTab === 'cashflow' || activeChartTab === 'phase', grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 16 } }, y: { stacked: activeChartTab === 'portfolio' || activeChartTab === 'cashflow' || activeChartTab === 'phase', grid: { color: gridColor }, ticks: { color: textColor, callback: v => fmt(v, true) } } }
       };
       mainChartInstance = new Chart(canvas.getContext('2d'), { type: 'bar', data, options });
     }
@@ -939,6 +999,14 @@
         isDarkMode = true; document.documentElement.classList.add('dark');
         document.getElementById('icon-sun').classList.remove('hidden'); document.getElementById('icon-moon').classList.add('hidden');
       }
+      try {
+        if (!localStorage.getItem('retirestudio_v3_seen_guide')) {
+          const b = document.getElementById('first-time-banner');
+          if (b) b.classList.remove('hidden');
+          const btn = document.getElementById('how-to-use-btn');
+          if (btn) btn.classList.add('guide-attention');
+        }
+      } catch (e) {}
       recalculateAll();
     });
   </script>

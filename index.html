@@ -71,6 +71,22 @@
           How to Use
         </button>
 
+        <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-stone-200 dark:border-slate-700 gap-0.5">
+          <button type="button" onclick="exportScenarioJSON()" title="Download current plan as JSON" class="px-2.5 py-1 rounded-lg font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export
+          </button>
+          <button type="button" onclick="triggerImportJSON()" title="Import saved JSON plan" class="px-2.5 py-1 rounded-lg font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import
+          </button>
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
+        </div>
+
         <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-stone-200 dark:border-slate-700">
           <button type="button" id="btn-real" onclick="setDollarMode(true)" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition">Today's $</button>
           <button type="button" id="btn-nominal" onclick="setDollarMode(false)" class="px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition">Future $</button>
@@ -1004,6 +1020,68 @@
       a.download = 'private_wealth_canvas_ledger.csv';
       a.click();
       showToast('Ledger exported to CSV.');
+    }
+
+    function exportScenarioJSON() {
+      const fields = {};
+      PLAN_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        fields[id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      const payload = JSON.stringify({
+        version: 1,
+        isRealDollars,
+        isDarkMode,
+        fields,
+        oneTimeMilestones,
+        guardrailEvents
+      }, null, 2);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+      a.download = `private_wealth_canvas_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Scenario exported to JSON.');
+    }
+
+    function triggerImportJSON() {
+      const input = document.getElementById('import-json-input');
+      if (input) input.click();
+    }
+
+    function handleImportJSONFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.fields && typeof data.fields === 'object') {
+            Object.keys(data.fields).forEach(id => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if (el.type === 'checkbox') el.checked = Boolean(data.fields[id]);
+              else el.value = data.fields[id];
+            });
+          }
+          if (Array.isArray(data.oneTimeMilestones)) {
+            oneTimeMilestones = data.oneTimeMilestones;
+            renderMilestonesList();
+          }
+          if (Array.isArray(data.guardrailEvents)) {
+            guardrailEvents = data.guardrailEvents;
+            renderGuardrailEventsList();
+          }
+          if (typeof data.isRealDollars === 'boolean') setDollarMode(data.isRealDollars);
+          if (typeof data.isDarkMode === 'boolean' && data.isDarkMode !== isDarkMode) toggleDarkMode();
+          recalculateAll();
+          showToast('Scenario imported from JSON.');
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
     function recalculateAll() {

@@ -157,8 +157,12 @@
               <input type="number" id="taxableContrib" value="30000" step="2500" min="0" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-semibold tabular-nums" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-500 mb-1">401k/Roth Save/yr</label>
-              <input type="number" id="retirementContrib" value="30500" step="2500" min="0" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-semibold tabular-nums" />
+              <label class="block text-[11px] text-slate-500 mb-1">Pre-Tax 401k/yr</label>
+              <input type="number" id="preTaxContrib" value="23500" step="1000" min="0" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-semibold tabular-nums" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[11px] text-slate-500 mb-1">Roth IRA / Mega-Backdoor Roth/yr</label>
+              <input type="number" id="rothContrib" value="7000" step="500" min="0" class="w-full px-2.5 py-1.5 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-semibold tabular-nums" />
             </div>
           </div>
         </div>
@@ -459,7 +463,7 @@
     const PLAN_FIELD_IDS = [
       'currentAge', 'retireAge', 'endAge',
       'taxableBalance', 'taxableBasisPct', 'preTaxBalance', 'rothBalance',
-      'taxableContrib', 'retirementContrib',
+      'taxableContrib', 'preTaxContrib', 'rothContrib',
       'spendGoGo', 'acaHealthcareAnnual', 'spendSlowGo', 'spendNoGo', 'targetLegacyBalance',
       'filingStatus', 'stateTaxRate', 'ssMonthlyFRA', 'ssAge',
       'nominalReturn', 'inflationRate', 'enableRothLadder'
@@ -473,7 +477,11 @@
           { limit: 211400, rate: 0.22 }, { limit: 403550, rate: 0.24 },
           { limit: Infinity, rate: 0.32 }
         ],
-        ltcgZeroLimit: 98900
+        ltcgZeroLimit: 98900,
+        ltcgFifteenLimit: 613700,
+        ssTier1: 32000,
+        ssTier2: 44000,
+        niitThreshold: 250000
       },
       single: {
         stdDeduction: 16100,
@@ -482,7 +490,11 @@
           { limit: 105700, rate: 0.22 }, { limit: 201775, rate: 0.24 },
           { limit: Infinity, rate: 0.32 }
         ],
-        ltcgZeroLimit: 49450
+        ltcgZeroLimit: 49450,
+        ltcgFifteenLimit: 545500,
+        ssTier1: 25000,
+        ssTier2: 34000,
+        niitThreshold: 200000
       }
     };
 
@@ -524,6 +536,43 @@
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function getInputs() {
+      const num = (id, fb = 0) => {
+        const el = document.getElementById(id);
+        if (!el) return fb;
+        const parsed = parseFloat(el.value);
+        return Number.isFinite(parsed) ? parsed : fb;
+      };
+      const currentAge = Math.min(100, Math.max(20, Math.round(num('currentAge', 38))));
+      const retireAge = Math.min(100, Math.max(currentAge, Math.round(num('retireAge', 52))));
+      const endAge = Math.min(105, Math.max(retireAge + 5, Math.round(num('endAge', 92))));
+
+      return {
+        currentAge,
+        retireAge,
+        endAge,
+        taxableBalance: Math.max(0, num('taxableBalance', 350000)),
+        taxableBasisPct: Math.min(100, Math.max(10, num('taxableBasisPct', 65))),
+        preTaxBalance: Math.max(0, num('preTaxBalance', 450000)),
+        rothBalance: Math.max(0, num('rothBalance', 150000)),
+        taxableContrib: Math.max(0, num('taxableContrib', 30000)),
+        preTaxContrib: Math.max(0, num('preTaxContrib', 23500)),
+        rothContrib: Math.max(0, num('rothContrib', 7000)),
+        spendGoGo: Math.max(0, num('spendGoGo', 85000)),
+        acaHealthcareAnnual: Math.max(0, num('acaHealthcareAnnual', 12000)),
+        spendSlowGo: Math.max(0, num('spendSlowGo', 75000)),
+        spendNoGo: Math.max(0, num('spendNoGo', 60000)),
+        targetLegacyBalance: Math.max(0, num('targetLegacyBalance', 100000)),
+        filingStatus: (document.getElementById('filingStatus') || {}).value === 'single' ? 'single' : 'mfj',
+        stateTaxRate: Math.max(0, num('stateTaxRate', 0)) / 100,
+        ssMonthlyFRA: Math.max(0, num('ssMonthlyFRA', 2400)),
+        ssAge: Math.min(70, Math.max(62, Math.round(num('ssAge', 67)))),
+        nominalReturn: num('nominalReturn', 7.5) / 100,
+        inflationRate: num('inflationRate', 2.5) / 100,
+        enableRothLadder: Boolean((document.getElementById('enableRothLadder') || {}).checked)
+      };
     }
 
     function dismissQuickStart() {
@@ -573,31 +622,39 @@
       return t;
     }
 
-    function getInputs() {
-      const n = (id, fb = 0) => parseFloat(document.getElementById(id)?.value) || fb;
-      const currentAge = Math.round(n('currentAge', 38));
-      const retireAge = Math.max(currentAge, Math.round(n('retireAge', 52)));
-      const endAge = Math.max(retireAge + 5, Math.round(n('endAge', 92)));
-      return {
-        currentAge, retireAge, endAge,
-        taxableBalance: Math.max(0, n('taxableBalance')),
-        taxableBasisPct: Math.min(100, Math.max(10, n('taxableBasisPct', 65))),
-        preTaxBalance: Math.max(0, n('preTaxBalance')),
-        rothBalance: Math.max(0, n('rothBalance')),
-        taxableContrib: Math.max(0, n('taxableContrib')),
-        retirementContrib: Math.max(0, n('retirementContrib')),
-        spendGoGo: Math.max(0, n('spendGoGo')),
-        acaHealthcareAnnual: Math.max(0, n('acaHealthcareAnnual')),
-        spendSlowGo: Math.max(0, n('spendSlowGo')),
-        spendNoGo: Math.max(0, n('spendNoGo')),
-        filingStatus: document.getElementById('filingStatus')?.value || 'mfj',
-        stateTaxRate: Math.max(0, n('stateTaxRate')) / 100,
-        ssMonthlyFRA: Math.max(0, n('ssMonthlyFRA')),
-        ssAge: Math.round(n('ssAge', 67)),
-        nominalReturn: n('nominalReturn', 7.5) / 100,
-        inflationRate: n('inflationRate', 2.5) / 100,
-        enableRothLadder: Boolean(document.getElementById('enableRothLadder')?.checked)
-      };
+    // IRC §86: Taxable Social Security based on provisional income (MAGI + 0.5 * SS)
+    function calcTaxableSS(ssReal, otherIncomeReal, p) {
+      if (ssReal <= 0) return 0;
+      const provisional = otherIncomeReal + 0.5 * ssReal;
+      if (provisional <= p.ssTier1) return 0;
+      if (provisional <= p.ssTier2) {
+        return Math.min(0.5 * ssReal, provisional - p.ssTier1);
+      }
+      const tier1Part = Math.min(0.5 * ssReal, 0.5 * (p.ssTier2 - p.ssTier1));
+      const tier2Part = 0.85 * (provisional - p.ssTier2);
+      return Math.min(0.85 * ssReal, tier1Part + tier2Part);
+    }
+
+    // Progressive LTCG stacking (0% / 15% / 20%) + 3.8% NIIT
+    function calcCapGainsAndNIIT(taxableOrdReal, capGainsReal, magiReal, p) {
+      if (capGainsReal <= 0) return 0;
+      let tax = 0;
+      const start = Math.max(0, taxableOrdReal);
+      const end = start + capGainsReal;
+
+      const zeroAmt = Math.max(0, Math.min(end, p.ltcgZeroLimit) - start);
+      const fifteenStart = Math.max(start, p.ltcgZeroLimit);
+      const fifteenEnd = Math.min(end, p.ltcgFifteenLimit);
+      const fifteenAmt = Math.max(0, fifteenEnd - fifteenStart);
+      const twentyAmt = Math.max(0, end - Math.max(start, p.ltcgFifteenLimit));
+
+      tax += zeroAmt * 0 + fifteenAmt * 0.15 + twentyAmt * 0.20;
+
+      if (magiReal > p.niitThreshold) {
+        const niitBase = Math.min(capGainsReal, magiReal - p.niitThreshold);
+        tax += niitBase * 0.038;
+      }
+      return tax;
     }
 
     function runProjection(inp) {
@@ -607,12 +664,23 @@
       const ssFactor = getSSFactor(inp.ssAge), gainFrac = 1 - inp.taxableBasisPct / 100;
       let taxable = inp.taxableBalance, preTax = inp.preTaxBalance, roth = inp.rothBalance;
       let nestEggAtRetireReal = 0;
+      // 5-year Roth Conversion Ladder seasoning queue: { seasonedAge, amountNom }
+      const rothLadderQueue = [];
       const schedule = [];
 
       for (let age = inp.currentAge; age <= inp.endAge; age++) {
         const y = age - inp.currentAge, inf = Math.pow(1 + inp.inflationRate, y), isRet = age >= inp.retireAge;
         const calYear = CURRENT_CALENDAR_YEAR + y;
         if (age === inp.retireAge) nestEggAtRetireReal = (taxable + preTax + roth) / inf;
+
+        // Release seasoned Roth conversions after 5 tax years
+        let seasonedRothAvailable = 0;
+        for (let i = rothLadderQueue.length - 1; i >= 0; i--) {
+          if (age >= rothLadderQueue[i].seasonedAge) {
+            seasonedRothAvailable += rothLadderQueue[i].amountNom;
+            rothLadderQueue.splice(i, 1);
+          }
+        }
 
         let phase = 'Accum.', living = 0, aca = 0;
         if (isRet) {
@@ -628,11 +696,11 @@
         const spendReal = living + aca + oneTime;
         const ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
 
-        let fTax = 0, fPre = 0, fRoth = 0, rmdNom = 0, taxNom = 0;
+        let fTax = 0, fPre = 0, fRoth = 0, rmdNom = 0, taxNom = 0, rothConvNom = 0, earlyPenaltyNom = 0;
         if (!isRet) {
           taxable += inp.taxableContrib * inf;
-          preTax += inp.retirementContrib * 0.7 * inf;
-          roth += inp.retirementContrib * 0.3 * inf;
+          preTax += inp.preTaxContrib * inf;
+          roth += inp.rothContrib * inf;
           if (oneTime > 0) { fTax = Math.min(taxable, oneTime * inf); taxable -= fTax; }
         } else {
           rmdNom = (age >= rmdStartAge && preTax > 0) ? preTax / (IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8) : 0;
@@ -643,19 +711,43 @@
           if (rem > 0) {
             if (age < 60) {
               fTax = Math.min(taxable, rem); rem -= fTax;
-              fRoth = Math.min(roth, rem); rem -= fRoth;
-              if (rem > 0) fPre += Math.min(preTax - fPre, rem);
+              const rothCap = Math.min(roth, seasonedRothAvailable > 0 ? seasonedRothAvailable : roth * 0.25);
+              fRoth = Math.min(rothCap, rem); rem -= fRoth;
+              if (rem > 0) {
+                const penaltyPre = Math.min(preTax - fPre, rem);
+                fPre += penaltyPre;
+                earlyPenaltyNom += penaltyPre * 0.10;
+                rem -= penaltyPre;
+              }
             } else {
               const ep = Math.min(preTax - fPre, rem * 0.65); fPre += ep; rem -= ep;
               fTax = Math.min(taxable, rem); rem -= fTax;
               fRoth = Math.min(roth, rem);
             }
           }
-          const ordReal = (fPre + ssReal * inf * 0.5) / inf;
-          const taxOrd = Math.max(0, ordReal - p.stdDeduction);
+
+          // Execute 5-year Roth conversion up to 12% bracket ceiling when enabled
+          if (inp.enableRothLadder && age < rmdStartAge && (preTax - fPre) > 0) {
+            const targetOrdReal = p.stdDeduction + p.ordinaryBrackets[1].limit;
+            const ssTaxableEstReal = calcTaxableSS(ssReal, fPre / inf, p);
+            const currentOrdReal = (fPre / inf) + ssTaxableEstReal;
+            const convRoomReal = Math.max(0, targetOrdReal - currentOrdReal);
+            rothConvNom = Math.min(preTax - fPre, convRoomReal * inf * 0.5);
+            if (rothConvNom > 0) {
+              rothLadderQueue.push({ seasonedAge: age + 5, amountNom: rothConvNom });
+            }
+          }
+
           const capReal = (fTax * gainFrac) / inf;
-          taxNom = (fedTax(taxOrd, p) + capReal * ((taxOrd + capReal) > p.ltcgZeroLimit ? 0.15 : 0) + (taxOrd + capReal) * inp.stateTaxRate) * inf;
-          preTax = Math.max(0, preTax - fPre);
+          const taxableSSReal = calcTaxableSS(ssReal, (fPre + rothConvNom) / inf, p);
+          const ordReal = (fPre + rothConvNom) / inf + taxableSSReal;
+          const taxOrd = Math.max(0, ordReal - p.stdDeduction);
+          const magiReal = ordReal + capReal;
+          const ltcgAndNiitReal = calcCapGainsAndNIIT(taxOrd, capReal, magiReal, p);
+          taxNom = (fedTax(taxOrd, p) + ltcgAndNiitReal + (taxOrd + capReal) * inp.stateTaxRate) * inf + earlyPenaltyNom;
+
+          preTax = Math.max(0, preTax - fPre - rothConvNom);
+          roth += rothConvNom;
           roth = Math.max(0, roth - fRoth);
           taxable = Math.max(0, taxable - fTax - taxNom);
         }
@@ -669,6 +761,8 @@
           spendReal, spendNom: spendReal * inf,
           ssReal, ssNom: ssReal * inf,
           rmdReal: rmdNom / inf, rmdNom,
+          rothConvReal: rothConvNom / inf, rothConvNom,
+          earlyPenaltyReal: earlyPenaltyNom / inf, earlyPenaltyNom,
           taxReal: taxNom / inf, taxNom,
           drawTaxableReal: fTax / inf, drawTaxableNom: fTax,
           drawPreTaxReal: fPre / inf, drawPreTaxNom: fPre,
@@ -727,7 +821,9 @@
       const upPct = Math.max(1, parseFloat(document.getElementById('gr-up-pct')?.value) || 10);
       const downPct = Math.max(1, parseFloat(document.getElementById('gr-down-pct')?.value) || 30);
       const defaultAge = Math.min(inp.endAge - 1, Math.max(inp.currentAge + 1, inp.retireAge + (kind === 'down' ? 2 : 5)));
-      guardrailEvents.push({ age: defaultAge, returnShiftPct: kind === 'up' ? upPct : -downPct });
+      // Decouple market shock % from spending adjustment % (Guyton-Klinger style ±10% default)
+      const defaultSpendAdj = kind === 'up' ? Math.min(10, upPct) : -Math.min(10, downPct);
+      guardrailEvents.push({ age: defaultAge, returnShiftPct: kind === 'up' ? upPct : -downPct, spendAdjPct: defaultSpendAdj });
       renderGuardrailEventsList();
       if (latestSchedule.length) renderMainChart(inp, latestSchedule);
     }
@@ -752,6 +848,7 @@
       list.innerHTML = guardrailEvents.map((ev, i) => {
         const calYr = CURRENT_CALENDAR_YEAR + (ev.age - getInputs().currentAge);
         const isUp = ev.returnShiftPct >= 0;
+        const spendAdj = typeof ev.spendAdjPct === 'number' ? ev.spendAdjPct : ev.returnShiftPct;
         const badgeCls = isUp
           ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60'
           : 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60';
@@ -760,13 +857,16 @@
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeCls}">${isUp ? 'BOOM' : 'CRASH'}</span>
             <label class="text-[11px] text-slate-500">Age</label>
             <input type="number" value="${ev.age}" min="22" max="105" onchange="updateGuardrailEvent(${i}, 'age', this.value)"
-              class="w-16 px-1.5 py-0.5 text-xs font-bold rounded bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 tabular-nums" />
+              class="w-14 px-1.5 py-0.5 text-xs font-bold rounded bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 tabular-nums" />
             <span class="text-[10px] text-slate-400">(${calYr})</span>
-            <label class="text-[11px] text-slate-500 ml-1">Return %</label>
+            <label class="text-[11px] text-slate-500 ml-1">Market %</label>
             <input type="number" value="${ev.returnShiftPct}" step="1" min="-80" max="80" onchange="updateGuardrailEvent(${i}, 'returnShiftPct', this.value)"
-              class="w-16 px-1.5 py-0.5 text-xs font-bold rounded bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 tabular-nums" />
-            <span class="text-[10px] ${isUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold ml-auto">
-              Spend ${isUp ? '+' : ''}${ev.returnShiftPct}% from Age ${ev.age}
+              class="w-14 px-1.5 py-0.5 text-xs font-bold rounded bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 tabular-nums" />
+            <label class="text-[11px] text-slate-500 ml-1">Spend %</label>
+            <input type="number" value="${spendAdj}" step="1" min="-50" max="50" onchange="updateGuardrailEvent(${i}, 'spendAdjPct', this.value)"
+              class="w-14 px-1.5 py-0.5 text-xs font-bold rounded bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 tabular-nums" />
+            <span class="text-[10px] ${spendAdj >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold ml-auto">
+              Spend ${spendAdj >= 0 ? '+' : ''}${spendAdj}% from Age ${ev.age}
             </span>
             <button type="button" onclick="removeGuardrailEvent(${i})" class="text-slate-400 hover:text-rose-500 font-bold px-1">✕</button>
           </div>`;
@@ -877,7 +977,7 @@
         const target = pg * 25;
         const realR = Math.max(0.01, (1 + inp.nominalReturn) / (1 + inp.inflationRate) - 1);
         let nw = inp.taxableBalance + inp.preTaxBalance + inp.rothBalance;
-        const annSave = inp.taxableContrib + inp.retirementContrib;
+        const annSave = inp.taxableContrib + inp.preTaxContrib + inp.rothContrib;
         const ages = [], nws = [], tgts = [];
         let crossAge = null;
         for (let a = inp.currentAge; a <= Math.min(75, inp.endAge); a++) {
@@ -916,11 +1016,15 @@
           for (let age = inp.currentAge; age <= inp.endAge; age++) {
             const y = age - inp.currentAge, inf = Math.pow(1 + inp.inflationRate, y), isRet = age >= inp.retireAge;
             let shockPct = 0;
-            sorted.filter(e => e.age === age).forEach(e => { shockPct += e.returnShiftPct; spendMult = Math.max(0.3, spendMult * (1 + e.returnShiftPct / 100)); });
+            sorted.filter(e => e.age === age).forEach(e => {
+              shockPct += e.returnShiftPct;
+              const sAdj = typeof e.spendAdjPct === 'number' ? e.spendAdjPct : e.returnShiftPct;
+              spendMult = Math.max(0.3, spendMult * (1 + sAdj / 100));
+            });
             const living = isRet ? (age < 65 ? inp.spendGoGo : age < 80 ? inp.spendSlowGo : inp.spendNoGo) * spendMult : 0;
             const aca = (isRet && age < 65) ? inp.acaHealthcareAnnual : 0;
             const ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
-            if (!isRet) { taxable += inp.taxableContrib * inf; preTax += inp.retirementContrib * 0.7 * inf; roth += inp.retirementContrib * 0.3 * inf; }
+            if (!isRet) { taxable += inp.taxableContrib * inf; preTax += inp.preTaxContrib * inf; roth += inp.rothContrib * inf; }
             else {
               const rmdNom = (age >= rmdStartAge && preTax > 0) ? preTax / (IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8) : 0;
               const netNeed = Math.max(0, (living + aca - ssReal) * inf);

@@ -66,23 +66,26 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="openChapterWizard(1)" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition flex items-center gap-1.5">
+          <span>✦</span>
+          Edit Chapters
+        </button>
+
         <button type="button" id="how-to-use-btn" onclick="openGuideModal()" class="guide-attention px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1.5 transition">
           <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">?</span>
           How to Use
         </button>
 
         <div class="flex items-center bg-stone-100 dark:bg-slate-800 p-0.5 rounded-xl border border-stone-200 dark:border-slate-700 gap-0.5">
-          <button type="button" onclick="exportScenarioJSON()" title="Download current plan as JSON" class="px-2.5 py-1 rounded-lg font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button type="button" onclick="exportScenarioJSON()" title="Export Scenario (JSON)" aria-label="Export Scenario (JSON)" class="p-1.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center justify-center">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Export
           </button>
-          <button type="button" onclick="triggerImportJSON()" title="Import saved JSON plan" class="px-2.5 py-1 rounded-lg font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button type="button" onclick="triggerImportJSON()" title="Import Scenario (JSON)" aria-label="Import Scenario (JSON)" class="p-1.5 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition flex items-center justify-center">
+            <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            Import
           </button>
           <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportJSONFile(event)" />
         </div>
@@ -102,7 +105,7 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <main id="main-workspace" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
     <!-- LEFT SIDEBAR: Collapsible Steps 1–5 -->
     <aside class="lg:col-span-4 space-y-3">
@@ -458,6 +461,194 @@
   <!-- Toast -->
   <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
 
+  <!-- Guided 5-Chapter Landing Wizard -->
+  <section id="chapter-landing" class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-stone-200 dark:border-slate-800 shadow-xl overflow-hidden">
+      <!-- Wizard Header & Chapter Stepper -->
+      <div class="px-6 sm:px-8 pt-6 pb-5 bg-slate-900 text-white">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Guided Setup · <span id="wiz-step-label">Chapter 1 of 5</span></div>
+            <h2 id="wiz-title" class="text-xl sm:text-2xl font-extrabold mt-0.5">Your Life & Retirement Timeline</h2>
+          </div>
+          <button type="button" onclick="skipToDashboard()" class="text-xs font-semibold text-slate-300 hover:text-white underline underline-offset-4 shrink-0">
+            Skip to Canvas →
+          </button>
+        </div>
+        <!-- 5-Dot Progress Bar -->
+        <div class="grid grid-cols-5 gap-2" id="wiz-stepper">
+          <button type="button" onclick="goToChapter(1)" data-ch="1" class="wiz-dot text-left group">
+            <div class="h-1.5 rounded-full bg-emerald-400 transition-all"></div>
+            <span class="block text-[10px] font-semibold mt-1.5 text-emerald-300 truncate">1. Timeline</span>
+          </button>
+          <button type="button" onclick="goToChapter(2)" data-ch="2" class="wiz-dot text-left group">
+            <div class="h-1.5 rounded-full bg-slate-700 transition-all"></div>
+            <span class="block text-[10px] font-semibold mt-1.5 text-slate-400 truncate">2. Assets</span>
+          </button>
+          <button type="button" onclick="goToChapter(3)" data-ch="3" class="wiz-dot text-left group">
+            <div class="h-1.5 rounded-full bg-slate-700 transition-all"></div>
+            <span class="block text-[10px] font-semibold mt-1.5 text-slate-400 truncate">3. Spending</span>
+          </button>
+          <button type="button" onclick="goToChapter(4)" data-ch="4" class="wiz-dot text-left group">
+            <div class="h-1.5 rounded-full bg-slate-700 transition-all"></div>
+            <span class="block text-[10px] font-semibold mt-1.5 text-slate-400 truncate">4. Tax & SS</span>
+          </button>
+          <button type="button" onclick="goToChapter(5)" data-ch="5" class="wiz-dot text-left group">
+            <div class="h-1.5 rounded-full bg-slate-700 transition-all"></div>
+            <span class="block text-[10px] font-semibold mt-1.5 text-slate-400 truncate">5. Milestones</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Bodies -->
+      <div class="p-6 sm:p-8 min-h-[280px]">
+        <!-- Chapter 1: Timeline -->
+        <div id="wiz-ch-1" class="wiz-panel space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Start by telling us where you are today and when you'd love work to become optional.</p>
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between text-sm font-semibold mb-2"><span>Current Age</span><span class="text-slate-900 dark:text-white font-extrabold tabular-nums"><span id="wiz-val-currentAge">38</span> yrs</span></div>
+              <input type="range" min="22" max="70" value="38" data-sync="currentAge" class="wiz-sync w-full" />
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+              <div class="flex justify-between text-sm font-semibold mb-2"><span>Target Retirement Age</span><span class="text-emerald-700 dark:text-emerald-400 font-extrabold tabular-nums"><span id="wiz-val-retireAge">52</span> yrs</span></div>
+              <input type="range" min="30" max="75" value="52" data-sync="retireAge" class="wiz-sync w-full" />
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between text-sm font-semibold mb-2"><span>Plan Horizon (Life Expectancy)</span><span class="text-slate-900 dark:text-white font-extrabold tabular-nums"><span id="wiz-val-endAge">92</span> yrs</span></div>
+              <input type="range" min="75" max="105" value="92" data-sync="endAge" class="wiz-sync w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Chapter 2: Assets & Annual Savings -->
+        <div id="wiz-ch-2" class="wiz-panel hidden space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Enter your current balances and annual savings split by tax bucket so we can optimize withdrawals and conversions.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60">
+              <label class="block font-bold text-sky-900 dark:text-sky-300 mb-1">Taxable Brokerage ($)</label>
+              <input type="number" step="10000" min="0" value="350000" data-sync="taxableBalance" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 font-bold text-sm tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+              <label class="block font-bold text-amber-900 dark:text-amber-300 mb-1">Pre-Tax 401(k)/IRA ($)</label>
+              <input type="number" step="10000" min="0" value="450000" data-sync="preTaxBalance" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 font-bold text-sm tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+              <label class="block font-bold text-emerald-900 dark:text-emerald-300 mb-1">Roth IRA / 401(k) ($)</label>
+              <input type="number" step="10000" min="0" value="150000" data-sync="rothBalance" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 font-bold text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-stone-200 dark:border-slate-800">
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Taxable Save / yr</label>
+              <input type="number" step="2500" min="0" value="30000" data-sync="taxableContrib" class="wiz-sync w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Pre-Tax 401(k) Save / yr</label>
+              <input type="number" step="1000" min="0" value="23500" data-sync="preTaxContrib" class="wiz-sync w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Roth / MBDR Save / yr</label>
+              <input type="number" step="500" min="0" value="7000" data-sync="rothContrib" class="wiz-sync w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-300 dark:border-slate-700 font-bold tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Chapter 3: Spending Smile -->
+        <div id="wiz-ch-3" class="wiz-panel hidden space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Shape your lifestyle across the three retirement phases (in Today's dollars), plus your desired legacy balance.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+              <label class="block font-bold text-emerald-900 dark:text-emerald-300 mb-1">Go-Go Years (Retire–64) / yr</label>
+              <input type="number" step="2500" min="10000" value="85000" data-sync="spendGoGo" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 font-bold text-sm tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50">
+              <label class="block font-bold text-emerald-900 dark:text-emerald-300 mb-1">Pre-Medicare ACA Health (&lt;65) / yr</label>
+              <input type="number" step="1000" min="0" value="12000" data-sync="acaHealthcareAnnual" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 font-bold text-sm tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60">
+              <label class="block font-bold text-sky-900 dark:text-sky-300 mb-1">Slow-Go Years (65–79) / yr</label>
+              <input type="number" step="2500" min="10000" value="75000" data-sync="spendSlowGo" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-700 font-bold text-sm tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <label class="block font-bold text-slate-800 dark:text-slate-200 mb-1">No-Go Years (80+) / yr</label>
+              <input type="number" step="2500" min="10000" value="60000" data-sync="spendNoGo" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-bold text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Target Legacy Balance</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">What you'd like left over at the end of your plan.</p>
+            </div>
+            <input type="number" step="25000" min="0" value="100000" data-sync="targetLegacyBalance" class="wiz-sync w-full sm:w-44 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 font-bold text-sm text-white tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Chapter 4: Social Security, Returns & Tax -->
+        <div id="wiz-ch-4" class="wiz-panel hidden space-y-5">
+          <p class="text-sm text-slate-600 dark:text-slate-300">Dial in your expected market return, inflation, filing status, and Social Security claiming age.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <label class="block font-bold mb-1">2026 Filing Status</label>
+              <select data-sync="filingStatus" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-semibold">
+                <option value="mfj" selected>Married Filing Jointly</option>
+                <option value="single">Single Filer</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between font-bold mb-1"><span>State Tax Rate</span><span><span id="wiz-val-stateTaxRate">0.0</span>%</span></div>
+              <input type="range" min="0" max="13" step="0.5" value="0" data-sync="stateTaxRate" class="wiz-sync w-full mt-1" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <label class="block font-bold mb-1">SS Monthly Benefit at 67 ($)</label>
+              <input type="number" step="100" min="0" value="2400" data-sync="ssMonthlyFRA" class="wiz-sync w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-bold tabular-nums" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between font-bold mb-1"><span>SS Claim Age</span><span><span id="wiz-val-ssAge">67</span> yrs</span></div>
+              <input type="range" min="62" max="70" value="67" data-sync="ssAge" class="wiz-sync w-full mt-1" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between font-bold mb-1"><span>Expected Return</span><span><span id="wiz-val-nominalReturn">7.5</span>%</span></div>
+              <input type="range" min="3" max="11" step="0.1" value="7.5" data-sync="nominalReturn" class="wiz-sync w-full mt-1" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700">
+              <div class="flex justify-between font-bold mb-1"><span>Inflation Rate</span><span><span id="wiz-val-inflationRate">2.5</span>%</span></div>
+              <input type="range" min="1" max="6" step="0.1" value="2.5" data-sync="inflationRate" class="wiz-sync w-full mt-1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Chapter 5: One-Time Milestones & Solve Legacy -->
+        <div id="wiz-ch-5" class="wiz-panel hidden space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm text-slate-600 dark:text-slate-300">Add any big one-time goals (college, dream trip, roof replacement), then hit <strong>Solve Legacy</strong> to launch your canvas.</p>
+            <button type="button" onclick="addMilestoneRow(); renderWizMilestones();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0">+ Add Goal</button>
+          </div>
+          <div id="wiz-milestones-list" class="space-y-2"></div>
+          <div id="wiz-milestones-empty" class="text-xs text-slate-400 text-center py-6 rounded-2xl bg-stone-50 dark:bg-slate-850 border border-dashed border-stone-300 dark:border-slate-700">
+            No one-time milestones added — you're all set to solve your plan!
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Footer Navigation -->
+      <div class="px-6 sm:px-8 py-4 bg-stone-50 dark:bg-slate-850 border-t border-stone-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <button type="button" id="wiz-back-btn" onclick="prevChapter()" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition disabled:opacity-40" disabled>
+          ← Back
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="wiz-next-btn" onclick="nextChapter()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
+            Next Chapter →
+          </button>
+          <button type="button" id="wiz-solve-btn" onclick="solveAndLaunchDashboard()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+            <span>⚡</span>
+            Solve Legacy & Launch Canvas
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <script>
     const CURRENT_CALENDAR_YEAR = 2026;
     const PLAN_FIELD_IDS = [
@@ -513,20 +704,29 @@
     let latestSchedule = [];
     let mainChartInstance = null;
     let toastTimer = null;
-
-    function fmt(val, compact = false) {
-      const n = Number.isFinite(val) ? val : 0;
-      const abs = Math.abs(n), sign = n < 0 ? '-' : '';
-      if (compact) {
-        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-        if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}k`;
-      }
-      return `${sign}$${Math.round(abs).toLocaleString('en-US')}`;
-    }
+    let currentChapter = 1;
+    const CHAPTER_TITLES = {
+      1: 'Your Life & Retirement Timeline',
+      2: 'Assets & Annual Savings',
+      3: 'Your Retirement Spending Smile',
+      4: 'Social Security, Returns & Tax',
+      5: 'One-Time Milestones & Solve Legacy'
+    };
 
     function setEl(id, val) {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
+    }
+
+    function fmt(val, compact = false) {
+      const n = Number.isFinite(val) ? val : 0;
+      const abs = Math.abs(n);
+      const sign = n < 0 ? '-' : '';
+      if (compact) {
+        if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+        if (abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
+      }
+      return `${sign}$${Math.round(abs).toLocaleString('en-US')}`;
     }
 
     function showToast(msg) {
@@ -535,24 +735,55 @@
       box.textContent = msg;
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.documentElement.classList.toggle('dark', isDarkMode);
+      if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
+    }
+
+    function setDollarMode(real) {
+      isRealDollars = real;
+      const bReal = document.getElementById('btn-real');
+      const bNom = document.getElementById('btn-nominal');
+      if (bReal && bNom) {
+        bReal.className = real
+          ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition';
+        bNom.className = !real
+          ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition';
+      }
+      recalculateAll();
+    }
+
+    function openGuideModal() {
+      const btn = document.getElementById('how-to-use-btn');
+      if (btn) btn.classList.remove('guide-attention');
+      document.getElementById('guide-modal')?.classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal')?.classList.add('hidden');
+    }
+
+    function dismissQuickStart() {
+      document.getElementById('quickstart-banner')?.classList.add('hidden');
     }
 
     function getInputs() {
       const num = (id, fb = 0) => {
         const el = document.getElementById(id);
-        if (!el) return fb;
-        const parsed = parseFloat(el.value);
-        return Number.isFinite(parsed) ? parsed : fb;
+        const v = el ? parseFloat(el.value) : NaN;
+        return Number.isFinite(v) ? v : fb;
       };
-      const currentAge = Math.min(100, Math.max(20, Math.round(num('currentAge', 38))));
-      const retireAge = Math.min(100, Math.max(currentAge, Math.round(num('retireAge', 52))));
+      const currentAge = Math.min(70, Math.max(22, Math.round(num('currentAge', 38))));
+      const retireAge = Math.min(75, Math.max(currentAge, Math.round(num('retireAge', 52))));
       const endAge = Math.min(105, Math.max(retireAge + 5, Math.round(num('endAge', 92))));
-
       return {
-        currentAge,
-        retireAge,
-        endAge,
+        currentAge, retireAge, endAge,
         taxableBalance: Math.max(0, num('taxableBalance', 350000)),
         taxableBasisPct: Math.min(100, Math.max(10, num('taxableBasisPct', 65))),
         preTaxBalance: Math.max(0, num('preTaxBalance', 450000)),
@@ -565,254 +796,329 @@
         spendSlowGo: Math.max(0, num('spendSlowGo', 75000)),
         spendNoGo: Math.max(0, num('spendNoGo', 60000)),
         targetLegacyBalance: Math.max(0, num('targetLegacyBalance', 100000)),
-        filingStatus: (document.getElementById('filingStatus') || {}).value === 'single' ? 'single' : 'mfj',
+        filingStatus: document.getElementById('filingStatus')?.value || 'mfj',
         stateTaxRate: Math.max(0, num('stateTaxRate', 0)) / 100,
         ssMonthlyFRA: Math.max(0, num('ssMonthlyFRA', 2400)),
         ssAge: Math.min(70, Math.max(62, Math.round(num('ssAge', 67)))),
         nominalReturn: num('nominalReturn', 7.5) / 100,
         inflationRate: num('inflationRate', 2.5) / 100,
-        enableRothLadder: Boolean((document.getElementById('enableRothLadder') || {}).checked)
+        enableRothLadder: Boolean(document.getElementById('enableRothLadder')?.checked)
       };
     }
 
-    function dismissQuickStart() {
-      const b = document.getElementById('quickstart-banner');
-      if (b) b.classList.add('hidden');
-      const btn = document.getElementById('how-to-use-btn');
-      if (btn) btn.classList.remove('guide-attention');
+    function getSSFactor(claimAge) {
+      if (claimAge <= 62) return 0.70;
+      if (claimAge < 67) return 0.70 + (claimAge - 62) * 0.06;
+      if (claimAge === 67) return 1.00;
+      return 1.00 + Math.min(claimAge - 67, 3) * 0.08;
     }
 
-    function openGuideModal() {
-      dismissQuickStart();
-      document.getElementById('guide-modal').classList.remove('hidden');
-    }
-
-    function closeGuideModal() {
-      document.getElementById('guide-modal').classList.add('hidden');
-    }
-
-    function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
-      document.documentElement.classList.toggle('dark', isDarkMode);
-      if (latestSchedule.length) renderMainChart(getInputs(), latestSchedule);
-    }
-
-    function setDollarMode(real) {
-      isRealDollars = real;
-      document.getElementById('btn-real').className = real ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition';
-      document.getElementById('btn-nominal').className = !real ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 dark:text-slate-300 transition';
-      recalculateAll();
-    }
-
-    function getSSFactor(age) {
-      if (age <= 62) return 0.70;
-      if (age < 67) return 0.70 + (age - 62) * 0.06;
-      if (age === 67) return 1.00;
-      return 1.00 + Math.min(age - 67, 3) * 0.08;
-    }
-
-    function fedTax(taxable, p) {
-      if (taxable <= 0) return 0;
-      let t = 0, prev = 0;
-      for (const b of p.ordinaryBrackets) {
-        if (taxable <= prev) break;
-        t += (Math.min(taxable, b.limit) - prev) * b.rate;
+    function fedTax(taxableOrdReal, params) {
+      if (taxableOrdReal <= 0) return 0;
+      let tax = 0, prev = 0;
+      for (const b of params.ordinaryBrackets) {
+        if (taxableOrdReal <= prev) break;
+        tax += (Math.min(taxableOrdReal, b.limit) - prev) * b.rate;
         prev = b.limit;
       }
-      return t;
-    }
-
-    // IRC §86: Taxable Social Security based on provisional income (MAGI + 0.5 * SS)
-    function calcTaxableSS(ssReal, otherIncomeReal, p) {
-      if (ssReal <= 0) return 0;
-      const provisional = otherIncomeReal + 0.5 * ssReal;
-      if (provisional <= p.ssTier1) return 0;
-      if (provisional <= p.ssTier2) {
-        return Math.min(0.5 * ssReal, provisional - p.ssTier1);
-      }
-      const tier1Part = Math.min(0.5 * ssReal, 0.5 * (p.ssTier2 - p.ssTier1));
-      const tier2Part = 0.85 * (provisional - p.ssTier2);
-      return Math.min(0.85 * ssReal, tier1Part + tier2Part);
-    }
-
-    // Progressive LTCG stacking (0% / 15% / 20%) + 3.8% NIIT
-    function calcCapGainsAndNIIT(taxableOrdReal, capGainsReal, magiReal, p) {
-      if (capGainsReal <= 0) return 0;
-      let tax = 0;
-      const start = Math.max(0, taxableOrdReal);
-      const end = start + capGainsReal;
-
-      const zeroAmt = Math.max(0, Math.min(end, p.ltcgZeroLimit) - start);
-      const fifteenStart = Math.max(start, p.ltcgZeroLimit);
-      const fifteenEnd = Math.min(end, p.ltcgFifteenLimit);
-      const fifteenAmt = Math.max(0, fifteenEnd - fifteenStart);
-      const twentyAmt = Math.max(0, end - Math.max(start, p.ltcgFifteenLimit));
-
-      tax += zeroAmt * 0 + fifteenAmt * 0.15 + twentyAmt * 0.20;
-
-      if (magiReal > p.niitThreshold) {
-        const niitBase = Math.min(capGainsReal, magiReal - p.niitThreshold);
-        tax += niitBase * 0.038;
-      }
       return tax;
-    }
-
-    function runProjection(inp) {
-      const birthYear = CURRENT_CALENDAR_YEAR - inp.currentAge;
-      const rmdStartAge = birthYear >= 1960 ? 75 : 73;
-      const p = TAX_PARAMS_2026[inp.filingStatus] || TAX_PARAMS_2026.mfj;
-      const ssFactor = getSSFactor(inp.ssAge), gainFrac = 1 - inp.taxableBasisPct / 100;
-      let taxable = inp.taxableBalance, preTax = inp.preTaxBalance, roth = inp.rothBalance;
-      let nestEggAtRetireReal = 0;
-      // 5-year Roth Conversion Ladder seasoning queue: { seasonedAge, amountNom }
-      const rothLadderQueue = [];
-      const schedule = [];
-
-      for (let age = inp.currentAge; age <= inp.endAge; age++) {
-        const y = age - inp.currentAge, inf = Math.pow(1 + inp.inflationRate, y), isRet = age >= inp.retireAge;
-        const calYear = CURRENT_CALENDAR_YEAR + y;
-        if (age === inp.retireAge) nestEggAtRetireReal = (taxable + preTax + roth) / inf;
-
-        // Release seasoned Roth conversions after 5 tax years
-        let seasonedRothAvailable = 0;
-        for (let i = rothLadderQueue.length - 1; i >= 0; i--) {
-          if (age >= rothLadderQueue[i].seasonedAge) {
-            seasonedRothAvailable += rothLadderQueue[i].amountNom;
-            rothLadderQueue.splice(i, 1);
-          }
-        }
-
-        let phase = 'Accum.', living = 0, aca = 0;
-        if (isRet) {
-          if (age < 65) { phase = 'Go-Go'; living = inp.spendGoGo; aca = inp.acaHealthcareAnnual; }
-          else if (age < 80) { phase = 'Slow-Go'; living = inp.spendSlowGo; }
-          else { phase = 'No-Go'; living = inp.spendNoGo; }
-        }
-        let oneTime = 0;
-        oneTimeMilestones.forEach(m => {
-          const s = +m.startAge || 0, d = Math.max(1, +m.years || 1);
-          if (age >= s && age < s + d) oneTime += Math.max(0, +m.annualCost || 0);
-        });
-        const spendReal = living + aca + oneTime;
-        const ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
-
-        let fTax = 0, fPre = 0, fRoth = 0, rmdNom = 0, taxNom = 0, rothConvNom = 0, earlyPenaltyNom = 0;
-        if (!isRet) {
-          taxable += inp.taxableContrib * inf;
-          preTax += inp.preTaxContrib * inf;
-          roth += inp.rothContrib * inf;
-          if (oneTime > 0) { fTax = Math.min(taxable, oneTime * inf); taxable -= fTax; }
-        } else {
-          rmdNom = (age >= rmdStartAge && preTax > 0) ? preTax / (IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8) : 0;
-          const netNeed = Math.max(0, (spendReal - ssReal) * inf);
-          fPre = Math.min(preTax, rmdNom);
-          let rem = Math.max(0, netNeed - fPre);
-          if (rmdNom > netNeed) taxable += (rmdNom - netNeed);
-          if (rem > 0) {
-            if (age < 60) {
-              fTax = Math.min(taxable, rem); rem -= fTax;
-              const rothCap = Math.min(roth, seasonedRothAvailable > 0 ? seasonedRothAvailable : roth * 0.25);
-              fRoth = Math.min(rothCap, rem); rem -= fRoth;
-              if (rem > 0) {
-                const penaltyPre = Math.min(preTax - fPre, rem);
-                fPre += penaltyPre;
-                earlyPenaltyNom += penaltyPre * 0.10;
-                rem -= penaltyPre;
-              }
-            } else {
-              const ep = Math.min(preTax - fPre, rem * 0.65); fPre += ep; rem -= ep;
-              fTax = Math.min(taxable, rem); rem -= fTax;
-              fRoth = Math.min(roth, rem);
-            }
-          }
-
-          // Execute 5-year Roth conversion up to 12% bracket ceiling when enabled
-          if (inp.enableRothLadder && age < rmdStartAge && (preTax - fPre) > 0) {
-            const targetOrdReal = p.stdDeduction + p.ordinaryBrackets[1].limit;
-            const ssTaxableEstReal = calcTaxableSS(ssReal, fPre / inf, p);
-            const currentOrdReal = (fPre / inf) + ssTaxableEstReal;
-            const convRoomReal = Math.max(0, targetOrdReal - currentOrdReal);
-            rothConvNom = Math.min(preTax - fPre, convRoomReal * inf * 0.5);
-            if (rothConvNom > 0) {
-              rothLadderQueue.push({ seasonedAge: age + 5, amountNom: rothConvNom });
-            }
-          }
-
-          const capReal = (fTax * gainFrac) / inf;
-          const taxableSSReal = calcTaxableSS(ssReal, (fPre + rothConvNom) / inf, p);
-          const ordReal = (fPre + rothConvNom) / inf + taxableSSReal;
-          const taxOrd = Math.max(0, ordReal - p.stdDeduction);
-          const magiReal = ordReal + capReal;
-          const ltcgAndNiitReal = calcCapGainsAndNIIT(taxOrd, capReal, magiReal, p);
-          taxNom = (fedTax(taxOrd, p) + ltcgAndNiitReal + (taxOrd + capReal) * inp.stateTaxRate) * inf + earlyPenaltyNom;
-
-          preTax = Math.max(0, preTax - fPre - rothConvNom);
-          roth += rothConvNom;
-          roth = Math.max(0, roth - fRoth);
-          taxable = Math.max(0, taxable - fTax - taxNom);
-        }
-
-        const g = 1 + inp.nominalReturn;
-        taxable *= g; preTax *= g; roth *= g;
-        schedule.push({
-          age, calYear, phase,
-          livingReal: living, livingNom: living * inf,
-          oneTimeReal: oneTime, oneTimeNom: oneTime * inf,
-          spendReal, spendNom: spendReal * inf,
-          ssReal, ssNom: ssReal * inf,
-          rmdReal: rmdNom / inf, rmdNom,
-          rothConvReal: rothConvNom / inf, rothConvNom,
-          earlyPenaltyReal: earlyPenaltyNom / inf, earlyPenaltyNom,
-          taxReal: taxNom / inf, taxNom,
-          drawTaxableReal: fTax / inf, drawTaxableNom: fTax,
-          drawPreTaxReal: fPre / inf, drawPreTaxNom: fPre,
-          drawRothReal: fRoth / inf, drawRothNom: fRoth,
-          endTaxableReal: taxable / inf, endTaxableNom: taxable,
-          endPreTaxReal: preTax / inf, endPreTaxNom: preTax,
-          endRothReal: roth / inf, endRothNom: roth,
-          totalReal: (taxable + preTax + roth) / inf,
-          totalNom: taxable + preTax + roth
-        });
-      }
-      const last = schedule[schedule.length - 1];
-      return { schedule, nestEggAtRetireReal, finalReal: last ? last.totalReal : 0, finalNom: last ? last.totalNom : 0 };
-    }
-
-    function autoSolveSpendingSmile() {
-      const base = getInputs();
-      const target = Math.max(0, parseFloat(document.getElementById('targetLegacyBalance')?.value) || 0);
-      let lo = 10000, hi = 600000;
-      const evalEnd = (gogo) => runProjection({ ...base, spendGoGo: gogo, spendSlowGo: Math.round(gogo * 0.88), spendNoGo: Math.round(gogo * 0.71) }).finalReal;
-      while (evalEnd(hi) > target && hi < 5000000) hi *= 2;
-      for (let i = 0; i < 22; i++) {
-        const mid = (lo + hi) / 2;
-        if (evalEnd(mid) >= target) lo = mid; else hi = mid;
-      }
-      const opt = Math.max(10000, Math.floor(lo / 500) * 500);
-      document.getElementById('spendGoGo').value = opt;
-      document.getElementById('spendSlowGo').value = Math.round((opt * 0.88) / 500) * 500;
-      document.getElementById('spendNoGo').value = Math.round((opt * 0.71) / 500) * 500;
-      recalculateAll();
-      showToast(`Solved max Go-Go spend: ${fmt(opt)}/yr`);
-    }
-
-    function addMilestoneRow() {
-      const inp = getInputs();
-      oneTimeMilestones.push({ name: 'Milestone / Trip', startAge: Math.min(inp.endAge, inp.retireAge + 2), years: 1, annualCost: 20000 });
-      renderMilestonesList();
-      recalculateAll();
     }
 
     function renderMilestonesList() {
       const list = document.getElementById('milestones-list');
       const empty = document.getElementById('milestones-empty');
+      if (!list || !empty) return;
       empty.classList.toggle('hidden', oneTimeMilestones.length > 0);
       list.innerHTML = oneTimeMilestones.map((m, i) => `
-        <div class="p-2 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700 flex items-center gap-1.5 text-[11px]">
-          <input type="text" value="${m.name}" onchange="oneTimeMilestones[${i}].name=this.value" class="flex-1 min-w-0 px-2 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700" />
-          <input type="number" value="${m.startAge}" onchange="oneTimeMilestones[${i}].startAge=+this.value;recalculateAll()" class="w-12 px-1 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-center" title="Start Age" />
-          <input type="number" value="${m.annualCost}" step="1000" onchange="oneTimeMilestones[${i}].annualCost=+this.value;recalculateAll()" class="w-20 px-1 py-1 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-right" title="$/yr" />
-          <button type="button" onclick="oneTimeMilestones.splice(${i},1);renderMilestonesList();recalculateAll()" class="text-slate-400 hover:text-rose-500 px-1 font-bold">✕</button>
+        <div class="p-2 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700 space-y-1.5 text-xs">
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${(m.name || '').replace(/"/g, '&quot;')}" onchange="updateMilestone(${i}, 'name', this.value)"
+              class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-semibold" />
+            <button type="button" onclick="removeMilestone(${i})" class="text-slate-400 hover:text-rose-500 font-bold px-1">✕</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-[11px]">
+            <input type="number" value="${m.startAge}" onchange="updateMilestone(${i}, 'startAge', parseInt(this.value,10)||50)"
+              class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-center" title="Start Age" />
+            <input type="number" value="${m.years || 1}" min="1" onchange="updateMilestone(${i}, 'years', Math.max(1, parseInt(this.value,10)||1))"
+              class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-center" title="Years" />
+            <input type="number" value="${m.annualCost}" step="1000" onchange="updateMilestone(${i}, 'annualCost', Math.max(0, parseFloat(this.value)||0))"
+              class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-right font-bold" title="$/yr" />
+          </div>
+        </div>`).join('');
+    }
+
+    function addMilestoneRow() {
+      const inp = getInputs();
+      oneTimeMilestones.push({
+        id: 'ms_' + Date.now(),
+        name: 'Major Goal / Trip',
+        startAge: Math.min(inp.endAge, inp.retireAge + 2),
+        years: 1,
+        annualCost: 20000
+      });
+      renderMilestonesList();
+      recalculateAll();
+    }
+
+    function updateMilestone(idx, field, val) {
+      if (!oneTimeMilestones[idx]) return;
+      oneTimeMilestones[idx][field] = val;
+      renderMilestonesList();
+      renderWizMilestones();
+      recalculateAll();
+    }
+
+    function removeMilestone(idx) {
+      oneTimeMilestones.splice(idx, 1);
+      renderMilestonesList();
+      renderWizMilestones();
+      recalculateAll();
+    }
+
+    function calcTaxableSS(ssReal, otherOrdReal, capGainsReal, params) {
+      if (ssReal <= 0) return 0;
+      const provIncome = otherOrdReal + capGainsReal + 0.5 * ssReal;
+      if (provIncome <= params.ssTier1) return 0;
+      if (provIncome <= params.ssTier2) return Math.min(0.5 * ssReal, 0.5 * (provIncome - params.ssTier1));
+      const base = Math.min(0.5 * ssReal, 0.5 * (params.ssTier2 - params.ssTier1));
+      return Math.min(0.85 * ssReal, base + 0.85 * (provIncome - params.ssTier2));
+    }
+
+    function calcCapGainsAndNIIT(taxableOrdReal, capGainsReal, agiReal, params) {
+      if (capGainsReal <= 0) return 0;
+      const zeroRoom = Math.max(0, params.ltcgZeroLimit - taxableOrdReal);
+      const at0 = Math.min(capGainsReal, zeroRoom);
+      const rem1 = Math.max(0, capGainsReal - at0);
+      const fifteenRoom = Math.max(0, params.ltcgFifteenLimit - Math.max(taxableOrdReal, params.ltcgZeroLimit));
+      const at15 = Math.min(rem1, fifteenRoom);
+      const at20 = Math.max(0, rem1 - at15);
+      const ltcgTax = at15 * 0.15 + at20 * 0.20;
+      const niitBase = Math.min(capGainsReal, Math.max(0, agiReal - params.niitThreshold));
+      return ltcgTax + niitBase * 0.038;
+    }
+
+    function runProjection(inp) {
+      const birthYear = CURRENT_CALENDAR_YEAR - inp.currentAge;
+      const rmdStartAge = birthYear >= 1960 ? 75 : 73;
+      const params = TAX_PARAMS_2026[inp.filingStatus] || TAX_PARAMS_2026.mfj;
+      const ssFactor = getSSFactor(inp.ssAge);
+      const gainFrac = 1 - inp.taxableBasisPct / 100;
+
+      let taxable = inp.taxableBalance;
+      let preTax = inp.preTaxBalance;
+      let roth = inp.rothBalance;
+      let nestEggAtRetireReal = 0;
+      const rothLadderQueue = [];
+      const schedule = [];
+
+      for (let age = inp.currentAge; age <= inp.endAge; age++) {
+        const y = age - inp.currentAge;
+        const calYear = CURRENT_CALENDAR_YEAR + y;
+        const inf = Math.pow(1 + inp.inflationRate, y);
+        const isRet = age >= inp.retireAge;
+        if (age === inp.retireAge) nestEggAtRetireReal = (taxable + preTax + roth) / inf;
+
+        const phase = !isRet ? 'Accum.' : (age < 65 ? 'Go-Go' : (age < 80 ? 'Slow-Go' : 'No-Go'));
+        const livingReal = isRet ? (age < 65 ? inp.spendGoGo : (age < 80 ? inp.spendSlowGo : inp.spendNoGo)) : 0;
+        const acaReal = (isRet && age < 65) ? inp.acaHealthcareAnnual : 0;
+        let oneTimeReal = 0;
+        oneTimeMilestones.forEach(m => {
+          const s = parseInt(m.startAge, 10) || 0;
+          const dur = Math.max(1, parseInt(m.years, 10) || 1);
+          if (age >= s && age < s + dur) oneTimeReal += Math.max(0, parseFloat(m.annualCost) || 0);
+        });
+        const spendReal = livingReal + acaReal + oneTimeReal;
+        const ssReal = age >= inp.ssAge ? inp.ssMonthlyFRA * 12 * ssFactor : 0;
+
+        let drawTaxableNom = 0, drawPreTaxNom = 0, drawRothNom = 0;
+        let rmdNom = 0, taxNom = 0;
+
+        if (!isRet) {
+          taxable += inp.taxableContrib * inf;
+          preTax += inp.preTaxContrib * inf;
+          roth += inp.rothContrib * inf;
+          if (oneTimeReal > 0) {
+            const need = oneTimeReal * inf;
+            drawTaxableNom = Math.min(taxable, need);
+            taxable -= drawTaxableNom;
+          }
+        } else {
+          if (age >= rmdStartAge && preTax > 0) {
+            const div = IRS_UNIFORM_LIFETIME_TABLE[Math.min(105, Math.max(72, age))] || 10.8;
+            rmdNom = preTax / div;
+          }
+          const netNeedNom = Math.max(0, (spendReal - ssReal) * inf);
+          drawPreTaxNom = Math.min(preTax, rmdNom);
+          let rem = Math.max(0, netNeedNom - drawPreTaxNom);
+          if (rmdNom > netNeedNom) taxable += (rmdNom - netNeedNom);
+
+          if (rem > 0) {
+            drawTaxableNom = Math.min(taxable, rem);
+            rem -= drawTaxableNom;
+            const seasoned = rothLadderQueue.filter(q => age >= q.unlockAge).reduce((s, q) => s + q.amtNom, 0);
+            const availRoth = age >= 60 ? roth : Math.min(roth, seasoned);
+            drawRothNom = Math.min(availRoth, rem);
+            rem -= drawRothNom;
+            if (rem > 0) {
+              const extraPre = Math.min(preTax - drawPreTaxNom, rem);
+              drawPreTaxNom += extraPre;
+              rem -= extraPre;
+            }
+          }
+
+          let rothConvNom = 0;
+          if (inp.enableRothLadder && age < rmdStartAge && preTax - drawPreTaxNom > 0) {
+            const roomReal = Math.max(0, params.stdDeduction + params.ordinaryBrackets[1].limit - drawPreTaxNom / inf);
+            rothConvNom = Math.min(preTax - drawPreTaxNom, roomReal * inf * 0.4);
+            if (rothConvNom > 0) rothLadderQueue.push({ unlockAge: age + 5, amtNom: rothConvNom });
+          }
+
+          const otherOrdReal = (drawPreTaxNom + rothConvNom) / inf;
+          const capGainsReal = (drawTaxableNom * gainFrac) / inf;
+          const taxableSSReal = calcTaxableSS(ssReal, otherOrdReal, capGainsReal, params);
+          const agiReal = otherOrdReal + capGainsReal + taxableSSReal;
+          const taxableOrdReal = Math.max(0, otherOrdReal + taxableSSReal - params.stdDeduction);
+          const earlyPenaltyNom = (age < 60 && drawPreTaxNom > 0) ? drawPreTaxNom * 0.10 : 0;
+          taxNom = (fedTax(taxableOrdReal, params) + calcCapGainsAndNIIT(taxableOrdReal, capGainsReal, agiReal, params) + (taxableOrdReal + capGainsReal) * inp.stateTaxRate) * inf + earlyPenaltyNom;
+
+          preTax = Math.max(0, preTax - drawPreTaxNom - rothConvNom);
+          roth = Math.max(0, roth + rothConvNom - drawRothNom);
+          taxable = Math.max(0, taxable - drawTaxableNom - taxNom);
+        }
+
+        const g = 1 + inp.nominalReturn;
+        taxable *= g; preTax *= g; roth *= g;
+        const totalNom = taxable + preTax + roth;
+        schedule.push({
+          age, calYear, phase,
+          livingReal, livingNom: livingReal * inf,
+          oneTimeReal, oneTimeNom: oneTimeReal * inf,
+          spendReal, spendNom: spendReal * inf,
+          ssReal, ssNom: ssReal * inf,
+          rmdReal: rmdNom / inf, rmdNom,
+          taxReal: taxNom / inf, taxNom,
+          drawTaxableReal: drawTaxableNom / inf, drawTaxableNom,
+          drawPreTaxReal: drawPreTaxNom / inf, drawPreTaxNom,
+          drawRothReal: drawRothNom / inf, drawRothNom,
+          endTaxableReal: taxable / inf, endTaxableNom: taxable,
+          endPreTaxReal: preTax / inf, endPreTaxNom: preTax,
+          endRothReal: roth / inf, endRothNom: roth,
+          totalReal: totalNom / inf, totalNom
+        });
+      }
+
+      const last = schedule[schedule.length - 1];
+      return {
+        schedule,
+        nestEggAtRetireReal,
+        finalReal: last ? last.totalReal : 0,
+        finalNom: last ? last.totalNom : 0
+      };
+    }
+
+    function autoSolveSpendingSmile() {
+      const inpBase = getInputs();
+      const target = inpBase.targetLegacyBalance;
+      const slowRatio = 0.88, noRatio = 0.71;
+      const evalEnd = (goGo) => runProjection({
+        ...inpBase,
+        spendGoGo: goGo,
+        spendSlowGo: Math.round(goGo * slowRatio),
+        spendNoGo: Math.round(goGo * noRatio)
+      }).finalReal;
+
+      let low = 10000, high = 600000;
+      while (evalEnd(high) > target && high < 5000000) high *= 2;
+      for (let i = 0; i < 24; i++) {
+        const mid = (low + high) / 2;
+        if (evalEnd(mid) >= target) low = mid;
+        else high = mid;
+      }
+      const g = Math.max(10000, Math.floor(low / 500) * 500);
+      const s = Math.round((g * slowRatio) / 500) * 500;
+      const n = Math.round((g * noRatio) / 500) * 500;
+      document.getElementById('spendGoGo').value = g;
+      document.getElementById('spendSlowGo').value = s;
+      document.getElementById('spendNoGo').value = n;
+      recalculateAll();
+      showToast(`Solved: ${fmt(g)} / ${fmt(s)} / ${fmt(n)} per year`);
+    }
+
+    function goToChapter(ch) {
+      currentChapter = Math.min(5, Math.max(1, ch));
+      setEl('wiz-step-label', `Chapter ${currentChapter} of 5`);
+      setEl('wiz-title', CHAPTER_TITLES[currentChapter]);
+      document.querySelectorAll('.wiz-panel').forEach((p, idx) => {
+        p.classList.toggle('hidden', idx + 1 !== currentChapter);
+      });
+      document.querySelectorAll('.wiz-dot').forEach(btn => {
+        const n = parseInt(btn.getAttribute('data-ch'), 10);
+        const bar = btn.querySelector('div');
+        const lbl = btn.querySelector('span');
+        if (n < currentChapter) {
+          bar.className = 'h-1.5 rounded-full bg-emerald-500 transition-all';
+          lbl.className = 'block text-[10px] font-semibold mt-1.5 text-emerald-300 truncate';
+        } else if (n === currentChapter) {
+          bar.className = 'h-1.5 rounded-full bg-white transition-all';
+          lbl.className = 'block text-[10px] font-bold mt-1.5 text-white truncate';
+        } else {
+          bar.className = 'h-1.5 rounded-full bg-slate-700 transition-all';
+          lbl.className = 'block text-[10px] font-semibold mt-1.5 text-slate-400 truncate';
+        }
+      });
+      const backBtn = document.getElementById('wiz-back-btn');
+      const nextBtn = document.getElementById('wiz-next-btn');
+      const solveBtn = document.getElementById('wiz-solve-btn');
+      if (backBtn) backBtn.disabled = currentChapter === 1;
+      if (nextBtn) nextBtn.classList.toggle('hidden', currentChapter === 5);
+      if (solveBtn) solveBtn.classList.toggle('hidden', currentChapter !== 5);
+      if (currentChapter === 5) renderWizMilestones();
+    }
+
+    function nextChapter() { goToChapter(currentChapter + 1); }
+    function prevChapter() { goToChapter(currentChapter - 1); }
+
+    function openChapterWizard(ch = 1) {
+      syncWizardFromSidebar();
+      document.getElementById('main-workspace').classList.add('hidden');
+      document.getElementById('chapter-landing').classList.remove('hidden');
+      goToChapter(ch);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function skipToDashboard() {
+      document.getElementById('chapter-landing').classList.add('hidden');
+      document.getElementById('main-workspace').classList.remove('hidden');
+      recalculateAll();
+    }
+
+    function solveAndLaunchDashboard() {
+      skipToDashboard();
+      autoSolveSpendingSmile();
+    }
+
+    function syncWizardFromSidebar() {
+      document.querySelectorAll('.wiz-sync').forEach(w => {
+        const id = w.getAttribute('data-sync');
+        const src = document.getElementById(id);
+        if (!src) return;
+        w.value = src.value;
+        const lbl = document.getElementById(`wiz-val-${id}`);
+        if (lbl) lbl.textContent = (id === 'stateTaxRate' || id === 'nominalReturn' || id === 'inflationRate') ? parseFloat(src.value).toFixed(1) : src.value;
+      });
+    }
+
+    function renderWizMilestones() {
+      const list = document.getElementById('wiz-milestones-list');
+      const empty = document.getElementById('wiz-milestones-empty');
+      if (!list || !empty) return;
+      empty.classList.toggle('hidden', oneTimeMilestones.length > 0);
+      list.innerHTML = oneTimeMilestones.map((m, i) => `
+        <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-slate-850 border border-stone-200 dark:border-slate-700 flex items-center gap-2 text-xs">
+          <input type="text" value="${m.name}" onchange="oneTimeMilestones[${i}].name=this.value;renderMilestonesList()" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-semibold" />
+          <input type="number" value="${m.startAge}" onchange="oneTimeMilestones[${i}].startAge=+this.value;renderMilestonesList();recalculateAll()" class="w-16 px-1.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-center" title="Start Age" />
+          <input type="number" value="${m.annualCost}" step="1000" onchange="oneTimeMilestones[${i}].annualCost=+this.value;renderMilestonesList();recalculateAll()" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-right font-bold" title="$/yr" />
+          <button type="button" onclick="oneTimeMilestones.splice(${i},1);renderMilestonesList();renderWizMilestones();recalculateAll()" class="text-slate-400 hover:text-rose-500 px-1 font-bold">✕</button>
         </div>`).join('');
     }
 
@@ -1222,7 +1528,20 @@
         const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
         el.addEventListener(evt, recalculateAll);
       });
+      document.querySelectorAll('.wiz-sync').forEach(w => {
+        const evt = w.tagName === 'SELECT' ? 'change' : 'input';
+        w.addEventListener(evt, () => {
+          const id = w.getAttribute('data-sync');
+          const dst = document.getElementById(id);
+          if (dst) dst.value = w.value;
+          const lbl = document.getElementById(`wiz-val-${id}`);
+          if (lbl) lbl.textContent = (id === 'stateTaxRate' || id === 'nominalReturn' || id === 'inflationRate') ? parseFloat(w.value).toFixed(1) : w.value;
+          recalculateAll();
+        });
+      });
       renderMilestonesList();
+      syncWizardFromSidebar();
+      goToChapter(1);
       recalculateAll();
     });
   </script>
